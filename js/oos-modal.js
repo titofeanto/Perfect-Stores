@@ -7,8 +7,8 @@ import { buildPushOrderWorkbook, shareExcel } from './share-excel.js?v=2';
 import { fmtShort } from './weeks.js';
 
 const el = (id) => document.getElementById(id);
-const FLAG_LABELS = { 'COTC': 'COTC', 'MARKET MAKING': 'Market making', 'NPD': 'NPD' };
-const FLAG_BADGE_CLASS = { 'COTC': 'flag-cotc', 'MARKET MAKING': 'flag-market', 'NPD': 'flag-npd' };
+const FLAG_LABELS = { 'COTC': 'COTC', 'MARKET MAKING': 'Market making', 'NPD': 'NPD', 'BANDED': 'Banded' };
+const FLAG_BADGE_CLASS = { 'COTC': 'flag-cotc', 'MARKET MAKING': 'flag-market', 'NPD': 'flag-npd', 'BANDED': 'flag-banded' };
 
 let currentShare = null; // {store, week, picked} untuk popup yang sedang dibuka (picked = hasil paginateShareItems)
 

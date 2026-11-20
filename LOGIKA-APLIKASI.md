@@ -41,6 +41,13 @@ dan `scopeSlug` (`lmt-spm`, `local-minis`, `haba-dt`).
 **SKU wajib dan flag.** Setiap toko punya daftar SKU wajib dengan flag **COTC**, **MARKET MAKING** atau **NPD**.
 Ketiganya dihitung sebagai SKU wajib. Flag bisa berbeda antar toko untuk barcode yang sama.
 
+**SKU Banded.** Flag keempat, **BANDED**, untuk paket bundel (twin pack, value pack, `6X(2X800G)`) yang dipantau KPI Banded
+di Monitoring Harian. Daftarnya per channel (LMT SPM dan Local Minis, tidak berlaku untuk Haba DT) dan sama untuk semua
+toko di channel itu, jadi tidak ada di file SKU Audit. Sumbernya `data/banded-sku.json` (PC Code, barcode, isi, brand,
+BU, category, channel). SKU banded ikut dicek stock, saran order, dan survei harga seperti SKU wajib lain. Satu SKU hanya
+punya satu flag: SKU banded yang sebelumnya COTC di daftar toko berpindah ke BANDED. Cara menambah atau mengubah daftar:
+edit `data/banded-sku.json`, lalu jalankan `scripts/add_banded.py` (contoh perintah di docstring skrip). Hasilnya versi baru.
+
 **Satuan.** Isian berupa karton, lusin, pcs. 1 lusin = 12 pcs. Karton dikonversi dengan `isi` (pcs per karton)
 dari data SKU. Bila `isi` tidak diketahui, karton diabaikan (`fieldTotal` di `js/entry-utils.js`).
 
@@ -88,7 +95,7 @@ berubah, tiap perubahan disimpan sebagai versi baru.
 - `data/versions.json`: daftar versi (`id`, `label`, `effectiveFrom`, `updatedAt`, `summary`, `changes`).
 - `data/ver/<id>.json`: `stores`, `skus` (per channel, dengan meta produk), `sets` + `storeSet` (barcode dan flag tiap toko;
   toko dengan daftar sama berbagi satu set).
-- Dibuat oleh `scripts/build_versions.py`. `v1` = data awal, `v2` = SKU Audit Semeru Oktober 2026 (berlaku 1 Okt 2026).
+- Dibuat oleh `scripts/build_versions.py` (dan `scripts/add_banded.py` untuk SKU banded). `v1` = data awal, `v2` = SKU Audit Semeru Oktober 2026 (berlaku 1 Okt 2026), `v3` = v2 + SKU Banded (berlaku 16 Nov 2026).
 
 Aturan memilih versi untuk satu toko pada satu minggu (`resolveListVersion` di `js/store-data.js`):
 

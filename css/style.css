@@ -455,6 +455,7 @@ button:disabled { opacity: 0.5; cursor: default; transform: none; box-shadow: no
 .badge.flag-cotc { background: var(--accent-bg); color: var(--accent); }
 .badge.flag-market { background: var(--violet-bg); color: var(--violet); }
 .badge.flag-npd { background: var(--amber-bg); color: var(--amber); }
+.badge.flag-banded { background: var(--success-bg); color: var(--success); }
 .badge.flag-none { background: var(--surface-muted); color: var(--text-muted); }
 
 /* ---- Kartu SKU: tiap produk satu kartu dalam ---- */

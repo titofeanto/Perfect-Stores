@@ -8,13 +8,13 @@ import { pushStockToMonitoring } from './monitoring-sync.js?v=2';
 import { supportsNativeBarcodeDetector, startNativeScan, stopNativeScan, startFallbackScan, stopFallbackScan } from './barcode-scan.js';
 import { parsePurchaseWorkbook } from './purchase-upload.js';
 import { computeDtStock, dtCodesHtml, fmtTotal, hasDistributorData, esc } from './dt-stock.js?v=1';
-import { wireOosModal, showOosModal } from './oos-modal.js?v=6';
+import { wireOosModal, showOosModal } from './oos-modal.js?v=7';
 import { loadPromoSku, loadPriceEntry, savePriceField, loadCompetitors, addCompetitor, updateCompetitor } from './harga-data.js';
 import { FIELDS, EDITABLE_FIELDS, fieldTotal, fieldIsEmpty, normalizeField, statusOf, buildOosDetail } from './entry-utils.js?v=3';
 
 const FIELD_LABELS = { stock: 'Stock', order: 'Order', masuk: 'Masuk', jual: 'Jual' };
-const FLAG_LABELS = { 'COTC': 'COTC', 'MARKET MAKING': 'Market making', 'NPD': 'NPD' };
-const FLAG_CLASS = { 'COTC': 'flag-cotc', 'MARKET MAKING': 'flag-market', 'NPD': 'flag-npd' };
+const FLAG_LABELS = { 'COTC': 'COTC', 'MARKET MAKING': 'Market making', 'NPD': 'NPD', 'BANDED': 'Banded' };
+const FLAG_CLASS = { 'COTC': 'flag-cotc', 'MARKET MAKING': 'flag-market', 'NPD': 'flag-npd', 'BANDED': 'flag-banded' };
 
 const TODAY = new Date(); // tanggal perangkat SBA saat app dibuka
 
@@ -661,7 +661,7 @@ function renderProgress() {
 }
 
 function renderFlagFilterChips() {
-  const flags = ['all', 'COTC', 'MARKET MAKING', 'NPD'];
+  const flags = ['all', 'COTC', 'MARKET MAKING', 'NPD', 'BANDED'];
   el('flagFilterRow').innerHTML = flags.map(f => {
     const label = f === 'all' ? 'Semua' : (FLAG_LABELS[f] || f);
     return `<span class="chip ${flagFilter === f ? 'active' : ''}" data-flag="${f}">${label}</span>`;
@@ -1240,7 +1240,7 @@ async function openRecapOosModal() {
 }
 
 function renderRecapFlagChips() {
-  const flags = ['all', 'COTC', 'MARKET MAKING', 'NPD'];
+  const flags = ['all', 'COTC', 'MARKET MAKING', 'NPD', 'BANDED'];
   el('recapFlagRow').innerHTML = flags.map(f => {
     const label = f === 'all' ? 'Semua' : (FLAG_LABELS[f] || f);
     return `<span class="chip ${recapFlagFilter === f ? 'active' : ''}" data-flag="${f}">${label}</span>`;

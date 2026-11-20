@@ -72,7 +72,7 @@ export function buildOosDetail(items, skuList, distStockItems) {
 // Ringkas 1 dokumen entry (hasil isian 1 toko utk 1 minggu) terhadap 1 daftar SKU wajib.
 // items: map {barcode: {stock,order,masuk,jual}} dari Firestore (bisa format lama/baru/kosong).
 // skuList: array SKU wajib toko itu (dari data/sku-*.json).
-// byFlag: breakdown ketersediaan (stock > 0) per flag COTC/MARKET MAKING/NPD -- dipakai
+// byFlag: breakdown ketersediaan (stock > 0) per flag COTC/MARKET MAKING/NPD/BANDED -- dipakai
 // dashboard untuk persentase "barang yang terdapat di toko" per kategori.
 export function summarizeEntry(items, skuList) {
   items = items || {};

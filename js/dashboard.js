@@ -3,7 +3,7 @@ import { pickAccount, storeIsAllowed, switchAccount } from './store-filter.js?v=
 import { loadAllStores, loadAllVersions, versionIdForPeriod, resolveListVersion, skuListForStore } from './store-data.js?v=2';
 import { getWeeksForMonth, findWeekContaining, fmtShort, MONTHS_ID } from './weeks.js';
 import { summarizeEntry, buildOosDetail, normalizeField, fieldTotal, fieldIsEmpty } from './entry-utils.js?v=3';
-import { wireOosModal, showOosModal } from './oos-modal.js?v=6';
+import { wireOosModal, showOosModal } from './oos-modal.js?v=7';
 import { downloadAsExcel } from './export-utils.js';
 import { esc, fmtTotal } from './dt-stock.js?v=1';
 import { formatReportDate, loadDistributorStock, stockKeyOf, distCodeOf, distNameOf } from './stock-upload.js?v=4';
@@ -379,8 +379,8 @@ function statusPillHtml(status) {
   return '<span class="status-pill notstarted">Belum mulai</span>';
 }
 
-const FLAG_LABELS = { 'COTC': 'COTC', 'MARKET MAKING': 'Market making', 'NPD': 'NPD' };
-const FLAG_ORDER = ['COTC', 'MARKET MAKING', 'NPD'];
+const FLAG_LABELS = { 'COTC': 'COTC', 'MARKET MAKING': 'Market making', 'NPD': 'NPD', 'BANDED': 'Banded' };
+const FLAG_ORDER = ['COTC', 'MARKET MAKING', 'NPD', 'BANDED'];
 
 // Persentase SKU yang stock-nya > 0 (tersedia di toko), diagregasi lintas semua toko, per flag.
 // "Belum diisi" tidak dihitung sebagai tersedia maupun tidak tersedia -- cuma dikeluarkan
@@ -411,7 +411,7 @@ function renderFlagAvailability(rows) {
   }).join('') || '<p class="upload-status">Belum ada data untuk periode ini.</p>';
 }
 
-const FLAG_BADGE_CLASS = { 'COTC': 'flag-cotc', 'MARKET MAKING': 'flag-market', 'NPD': 'flag-npd' };
+const FLAG_BADGE_CLASS = { 'COTC': 'flag-cotc', 'MARKET MAKING': 'flag-market', 'NPD': 'flag-npd', 'BANDED': 'flag-banded' };
 const OPP_LIMIT = 5;
 
 // Peluang order: SKU yang kosong di toko (stock 0) dirangkum lintas toko yang lolos filter, lengkap dengan

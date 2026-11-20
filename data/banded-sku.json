@@ -1,0 +1,418 @@
+[
+ {
+  "pcode": "62735624",
+  "barcode": "8999999598457",
+  "name": "ZWITSAL TWINPACK HB ALOE PCH 6X(2X400)ML",
+  "isi": 6,
+  "brand": "ZWITSAL",
+  "bu": "PERSONAL CARE",
+  "category": "SKIN CLEANSING",
+  "channels": [
+   "lmt-spm"
+  ]
+ },
+ {
+  "pcode": "64998516",
+  "barcode": "8999999598754",
+  "name": "LIFEBUOY BW MILD CARE HR RL 6X(2X800G)",
+  "isi": 6,
+  "brand": "LIFEBUOY",
+  "bu": "PERSONAL CARE",
+  "category": "SKIN CLEANSING",
+  "channels": [
+   "lmt-spm"
+  ]
+ },
+ {
+  "pcode": "64998520",
+  "barcode": "8999999598761",
+  "name": "LIFEBUOY BW LEMONFRSH HR RL 6X(2X800G)",
+  "isi": 6,
+  "brand": "LIFEBUOY",
+  "bu": "PERSONAL CARE",
+  "category": "SKIN CLEANSING",
+  "channels": [
+   "lmt-spm"
+  ]
+ },
+ {
+  "pcode": "64998524",
+  "barcode": "8999999587420",
+  "name": "LIFEBUOY BW TOTAL 10 PCH RL 6X(2X800G)",
+  "isi": 6,
+  "brand": "LIFEBUOY",
+  "bu": "PERSONAL CARE",
+  "category": "SKIN CLEANSING",
+  "channels": [
+   "lmt-spm"
+  ]
+ },
+ {
+  "pcode": "65066357",
+  "barcode": "8999999614058",
+  "name": "MOLTO PEWANGI BLUE LIQ BND (6X2)X765ML",
+  "isi": 6,
+  "brand": "MOLTO",
+  "bu": "HOME CARE",
+  "category": "FABRIC ENHANCERS",
+  "channels": [
+   "lmt-spm",
+   "local-minis"
+  ]
+ },
+ {
+  "pcode": "65067543",
+  "barcode": "8999999606091",
+  "name": "CLOSE UP GREEN VALUEPACK NEW 24X(2X160G)",
+  "isi": 24,
+  "brand": "CLOSE UP",
+  "bu": "PERSONAL CARE",
+  "category": "ORAL CARE",
+  "channels": [
+   "lmt-spm"
+  ]
+ },
+ {
+  "pcode": "65446084",
+  "barcode": "8999999609504",
+  "name": "PEPSODENT HERBAL NEW 24X(2X150G)",
+  "isi": 24,
+  "brand": "PEPSODENT",
+  "bu": "PERSONAL CARE",
+  "category": "ORAL CARE",
+  "channels": [
+   "lmt-spm",
+   "local-minis"
+  ]
+ },
+ {
+  "pcode": "65620750",
+  "barcode": "8999999617806",
+  "name": "MOLTO PEWANGI PINK LIQ 6X(2X765ML)",
+  "isi": 6,
+  "brand": "MOLTO",
+  "bu": "HOME CARE",
+  "category": "FABRIC ENHANCERS",
+  "channels": [
+   "lmt-spm",
+   "local-minis"
+  ]
+ },
+ {
+  "pcode": "65625201",
+  "barcode": "8999999618056",
+  "name": "RINSO PURE LIQ 6X(2X700G)",
+  "isi": 6,
+  "brand": "RINSO",
+  "bu": "HOME CARE",
+  "category": "FABRIC CLEANING",
+  "channels": [
+   "lmt-spm"
+  ]
+ },
+ {
+  "pcode": "65714903",
+  "barcode": "8999999639242",
+  "name": "PEPSODENT WHITENING NEW 24X(2X150G)",
+  "isi": 24,
+  "brand": "PEPSODENT",
+  "bu": "PERSONAL CARE",
+  "category": "ORAL CARE",
+  "channels": [
+   "lmt-spm"
+  ]
+ },
+ {
+  "pcode": "65714910",
+  "barcode": "8999999639259",
+  "name": "PEPSODENT CENTER FRESH NEW 24X(2X150G)",
+  "isi": 24,
+  "brand": "PEPSODENT",
+  "bu": "PERSONAL CARE",
+  "category": "ORAL CARE",
+  "channels": [
+   "lmt-spm"
+  ]
+ },
+ {
+  "pcode": "65728099",
+  "barcode": "8999999617479",
+  "name": "VIXAL EK BIRU BTL RLU 6X(2X700G)",
+  "isi": 6,
+  "brand": "VIXAL",
+  "bu": "HOME CARE",
+  "category": "HOME & HYGIENE",
+  "channels": [
+   "lmt-spm",
+   "local-minis"
+  ]
+ },
+ {
+  "pcode": "65735025",
+  "barcode": "8999999604998",
+  "name": "REXONA ICE COOL TWINPACK RL 12X(2X40)G",
+  "isi": 12,
+  "brand": "REXONA MEN",
+  "bu": "PERSONAL CARE",
+  "category": "DEODORANTS & FRAGRANCES",
+  "channels": [
+   "lmt-spm"
+  ]
+ },
+ {
+  "pcode": "65735029",
+  "barcode": "8999999605001",
+  "name": "REXONA ADV BRIGHT TWINPACK RL 12X(2X40)G",
+  "isi": 12,
+  "brand": "REXONA",
+  "bu": "PERSONAL CARE",
+  "category": "DEODORANTS & FRAGRANCES",
+  "channels": [
+   "lmt-spm"
+  ]
+ },
+ {
+  "pcode": "65735033",
+  "barcode": "8999999618155",
+  "name": "REXONA POWDER DRY TWINPACK RL 12X(2X40)G",
+  "isi": 12,
+  "brand": "REXONA",
+  "bu": "PERSONAL CARE",
+  "category": "DEODORANTS & FRAGRANCES",
+  "channels": [
+   "lmt-spm"
+  ]
+ },
+ {
+  "pcode": "65739417",
+  "barcode": "8999999561031",
+  "name": "PEPSODENT WHITE NEW VALUPACK 24X(2X220G)",
+  "isi": 24,
+  "brand": "PEPSODENT",
+  "bu": "PERSONAL CARE",
+  "category": "ORAL CARE",
+  "channels": [
+   "lmt-spm",
+   "local-minis"
+  ]
+ },
+ {
+  "pcode": "65767753",
+  "barcode": "8999999640217",
+  "name": "SUNSILK SHP GLOSSYBLACK 18X(2X160G)",
+  "isi": 18,
+  "brand": "SUNSILK",
+  "bu": "BEAUTY & WELLBEING",
+  "category": "HAIR CARE",
+  "channels": [
+   "lmt-spm"
+  ]
+ },
+ {
+  "pcode": "65767758",
+  "barcode": "8999999640224",
+  "name": "SUNSILK SHP SILKYSMOOTH 18X(2X160G)",
+  "isi": 18,
+  "brand": "SUNSILK",
+  "bu": "BEAUTY & WELLBEING",
+  "category": "HAIR CARE",
+  "channels": [
+   "lmt-spm"
+  ]
+ },
+ {
+  "pcode": "65767763",
+  "barcode": "8999999640231",
+  "name": "DOVE SHP BIOTIN AHL KRGSHT 12X(2X155G)",
+  "isi": 12,
+  "brand": "DOVE",
+  "bu": "BEAUTY & WELLBEING",
+  "category": "HAIR CARE",
+  "channels": [
+   "lmt-spm"
+  ]
+ },
+ {
+  "pcode": "65767768",
+  "barcode": "8999999640248",
+  "name": "SUNSILK SHP GLOSSYBLACK 9X(2X320G)",
+  "isi": 9,
+  "brand": "SUNSILK",
+  "bu": "BEAUTY & WELLBEING",
+  "category": "HAIR CARE",
+  "channels": [
+   "lmt-spm"
+  ]
+ },
+ {
+  "pcode": "65767773",
+  "barcode": "8999999640255",
+  "name": "SUNSILK SHP SILKYSMOOTH 9X(2X320G)",
+  "isi": 9,
+  "brand": "SUNSILK",
+  "bu": "BEAUTY & WELLBEING",
+  "category": "HAIR CARE",
+  "channels": [
+   "lmt-spm"
+  ]
+ },
+ {
+  "pcode": "65768856",
+  "barcode": "8999999640101",
+  "name": "CLEAR SHP CSC PRWTN KPLT NEW 18X(2X160G)",
+  "isi": 18,
+  "brand": "CLEAR",
+  "bu": "BEAUTY & WELLBEING",
+  "category": "HAIR CARE",
+  "channels": [
+   "lmt-spm"
+  ]
+ },
+ {
+  "pcode": "65768861",
+  "barcode": "8999999640118",
+  "name": "CLEAR SHP ICM MTHL SGR NEW 18X(2X160G)",
+  "isi": 18,
+  "brand": "CLEAR",
+  "bu": "BEAUTY & WELLBEING",
+  "category": "HAIR CARE",
+  "channels": [
+   "lmt-spm"
+  ]
+ },
+ {
+  "pcode": "65768866",
+  "barcode": "8999999640125",
+  "name": "LIFEBUOY SH ANTIKTMB NEW 18X(2X170G)",
+  "isi": 18,
+  "brand": "LIFEBUOY",
+  "bu": "BEAUTY & WELLBEING",
+  "category": "HAIR CARE",
+  "channels": [
+   "lmt-spm",
+   "local-minis"
+  ]
+ },
+ {
+  "pcode": "65768871",
+  "barcode": "8999999640132",
+  "name": "LIFEBUOY SH ANTIKTMB MNTHOL18X(2X170G)",
+  "isi": 18,
+  "brand": "LIFEBUOY",
+  "bu": "BEAUTY & WELLBEING",
+  "category": "HAIR CARE",
+  "channels": [
+   "lmt-spm"
+  ]
+ },
+ {
+  "pcode": "65768876",
+  "barcode": "8999999640149",
+  "name": "LIFEBUOY SH KUATBERKILAU 18X(2X170G)",
+  "isi": 18,
+  "brand": "LIFEBUOY",
+  "bu": "BEAUTY & WELLBEING",
+  "category": "HAIR CARE",
+  "channels": [
+   "lmt-spm"
+  ]
+ },
+ {
+  "pcode": "65768881",
+  "barcode": "8999999640156",
+  "name": "LIFEBUOY SH ANTIKTMB NEW 9X(2X340G)",
+  "isi": 9,
+  "brand": "LIFEBUOY",
+  "bu": "BEAUTY & WELLBEING",
+  "category": "HAIR CARE",
+  "channels": [
+   "lmt-spm"
+  ]
+ },
+ {
+  "pcode": "65768886",
+  "barcode": "8999999640163",
+  "name": "LIFEBUOY SH KUATBERKILAU 9X(2X340G)",
+  "isi": 9,
+  "brand": "LIFEBUOY",
+  "bu": "BEAUTY & WELLBEING",
+  "category": "HAIR CARE",
+  "channels": [
+   "lmt-spm"
+  ]
+ },
+ {
+  "pcode": "65774651",
+  "barcode": "8999999640293",
+  "name": "GLOW&LOVELY MVIT DRM TWN NEW 12X(2X100G)",
+  "isi": 12,
+  "brand": "GLOW & LOVELY",
+  "bu": "BEAUTY & WELLBEING",
+  "category": "SKIN CARE",
+  "channels": [
+   "lmt-spm"
+  ]
+ },
+ {
+  "pcode": "65774656",
+  "barcode": "8999999640309",
+  "name": "PONDS BRIGHT MIR UC FF TW NW 12X(2X100G)",
+  "isi": 12,
+  "brand": "POND'S",
+  "bu": "BEAUTY & WELLBEING",
+  "category": "SKIN CARE",
+  "channels": [
+   "lmt-spm"
+  ]
+ },
+ {
+  "pcode": "65774661",
+  "barcode": "8999999640330",
+  "name": "CITRA HBL BNGK PRF UV TW NW 12X(2X210ML)",
+  "isi": 12,
+  "brand": "CITRA",
+  "bu": "BEAUTY & WELLBEING",
+  "category": "SKIN CARE",
+  "channels": [
+   "lmt-spm",
+   "local-minis"
+  ]
+ },
+ {
+  "pcode": "65786659",
+  "barcode": "8999999640491",
+  "name": "VASELINE UV EXT BRIGHTEN VNC 9X(2X200ML)",
+  "isi": 9,
+  "brand": "VASELINE",
+  "bu": "BEAUTY & WELLBEING",
+  "category": "SKIN CARE",
+  "channels": [
+   "lmt-spm"
+  ]
+ },
+ {
+  "pcode": "65786665",
+  "barcode": "8999999640507",
+  "name": "GLOW & LOVELY MVIT DERMA CRM 24X(2X23G)",
+  "isi": 24,
+  "brand": "GLOW & LOVELY",
+  "bu": "BEAUTY & WELLBEING",
+  "category": "SKIN CARE",
+  "channels": [
+   "lmt-spm",
+   "local-minis"
+  ]
+ },
+ {
+  "pcode": "65791278",
+  "barcode": "8999999640613",
+  "name": "VASELINE GH FLAWLSS SRM VLT 6X(2X180ML)",
+  "isi": 6,
+  "brand": "VASELINE",
+  "bu": "BEAUTY & WELLBEING",
+  "category": "SKIN CARE",
+  "channels": [
+   "lmt-spm"
+  ]
+ }
+]

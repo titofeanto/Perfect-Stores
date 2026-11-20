@@ -12,8 +12,8 @@ import { downloadAsExcel } from './export-utils.js';
 const TODAY = new Date();
 const el = (id) => document.getElementById(id);
 
-const FLAG_LABELS = { 'COTC': 'COTC', 'MARKET MAKING': 'Market making', 'NPD': 'NPD' };
-const FLAG_CLASS = { 'COTC': 'flag-cotc', 'MARKET MAKING': 'flag-market', 'NPD': 'flag-npd' };
+const FLAG_LABELS = { 'COTC': 'COTC', 'MARKET MAKING': 'Market making', 'NPD': 'NPD', 'BANDED': 'Banded' };
+const FLAG_CLASS = { 'COTC': 'flag-cotc', 'MARKET MAKING': 'flag-market', 'NPD': 'flag-npd', 'BANDED': 'flag-banded' };
 
 const CHANNEL_LABELS = { 'lmt-spm': 'LMT SPM', 'local-minis': 'LMT Local Minis', 'haba-dt': 'HABA' };
 
@@ -343,7 +343,7 @@ function renderProgress() {
 }
 
 function renderFlagFilterChips() {
-  const flags = ['all', 'COTC', 'MARKET MAKING', 'NPD', 'PROMO'];
+  const flags = ['all', 'COTC', 'MARKET MAKING', 'NPD', 'BANDED', 'PROMO'];
   const labels = { all: 'Semua', PROMO: 'Promo (non-wajib)' };
   el('flagFilterRow').innerHTML = flags.map(f => {
     const label = labels[f] || FLAG_LABELS[f] || f;
@@ -363,8 +363,8 @@ function productBadge(p) {
   return `<span class="badge flag-none">Promo (non-wajib)</span>`;
 }
 
-const GROUP_ORDER = ['COTC', 'MARKET MAKING', 'NPD', 'TIDAK_WAJIB'];
-const GROUP_LABELS = { 'COTC': 'COTC', 'MARKET MAKING': 'Market making', 'NPD': 'NPD', 'TIDAK_WAJIB': 'Tidak wajib (Promo / dari upload)' };
+const GROUP_ORDER = ['COTC', 'MARKET MAKING', 'NPD', 'BANDED', 'TIDAK_WAJIB'];
+const GROUP_LABELS = { 'COTC': 'COTC', 'MARKET MAKING': 'Market making', 'NPD': 'NPD', 'BANDED': 'Banded', 'TIDAK_WAJIB': 'Tidak wajib (Promo / dari upload)' };
 let expandedGroups = {}; // groupKey -> bool, default collapsed
 
 function productCardHtml(p) {
