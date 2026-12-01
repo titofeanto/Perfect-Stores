@@ -7,8 +7,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
-<meta name="theme-color" content="#EEF4FF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#050B1F" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111214" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SBA COTC">
@@ -16,72 +16,77 @@
 <title>Dashboard Rekap - SBA COTC</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=31">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/style.css?v=50">
 <style>
-  table.recap-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-  table.recap-table th, table.recap-table td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); white-space: nowrap; }
-  table.recap-table th { color: var(--text-secondary); font-weight: 500; font-size: 11px; }
-  /* Kolom Toko + Area dibekukan (sticky) di kiri, header dibekukan di atas: tetap kelihatan saat scroll */
-  table.recap-table { --c1w: 112px; --c2w: 72px; }
-  table.recap-table td.name-cell { white-space: normal; }
+  table.recap-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.recap-table th, table.recap-table td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  table.recap-table th { color: var(--text-secondary); font-weight: 500; font-size: 12px; position: sticky; top: 0; z-index: 2; background: var(--surface-solid); }
+  table.recap-table td.name-cell { white-space: normal; font-weight: 500; }
   .table-wrap { overflow: auto; max-height: 75vh; }
-  table.recap-table th { position: sticky; top: 0; z-index: 2; background: var(--surface-solid); }
-  table.recap-table th:nth-child(1), table.recap-table td:nth-child(1) {
-    position: sticky; left: 0; width: var(--c1w); min-width: var(--c1w); max-width: var(--c1w); background: var(--surface-solid); z-index: 1;
+  .table-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+  .row-actions { display: flex; gap: 4px; }
+  @media (max-width: 699px) {
+    /* HP: satu toko satu blok, semua angka terlihat tanpa geser ke samping */
+    .table-wrap { overflow-x: hidden; }
+    table.recap-table, table.recap-table tbody { display: block; }
+    table.recap-table thead { display: none; }
+    table.recap-table tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    table.recap-table td { display: block; border: 0; padding: 0; min-width: 0; }
+    table.recap-table td.name-cell { grid-column: 1 / 3; }
+    table.recap-table td.status-cell { grid-column: 3; grid-row: 1; text-align: right; }
+    table.recap-table td.area-cell { grid-column: 1 / -1; grid-row: 2; color: var(--text-secondary); font-size: 12px; }
+    table.recap-table td.act-cell, table.recap-table td[colspan] { grid-column: 1 / -1; }
+    table.recap-table td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; color: var(--text-secondary); }
+    .pct-bar-track { display: none; }
   }
-  table.recap-table th:nth-child(2), table.recap-table td:nth-child(2) {
-    position: sticky; left: var(--c1w); width: var(--c2w); min-width: var(--c2w); max-width: var(--c2w); background: var(--surface-solid); z-index: 1;
-    box-shadow: 2px 0 3px -1px rgb(var(--shadow-rgb) / 0.18);
-  }
-  table.recap-table th:nth-child(1), table.recap-table th:nth-child(2) { z-index: 3; }
-  .status-pill { font-size: 11px; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+  .status-pill { font-size: 12px; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
+  .oos-content .status-pill { white-space: normal; display: inline-block; }
   .status-pill.submitted { background: var(--success-bg); color: var(--success); }
   .status-pill.progress { background: var(--warning-bg); color: var(--warning); }
   .status-pill.notstarted { background: var(--surface-muted); color: var(--text-muted); }
-  .pct-bar-wrap { display: flex; align-items: center; gap: 6px; }
-  .pct-bar-track { width: 46px; height: 5px; background: var(--surface-muted); border-radius: 99px; overflow: hidden; }
-  .pct-bar-fill { height: 100%; background: var(--success); }
-  a.open-link { color: var(--accent); text-decoration: none; font-size: 12px; }
-  .area-subtitle { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin: 14px 0 6px; }
-  .oos-link {
-    color: var(--danger);
-    background: var(--danger-bg);
-    border: none;
-    border-radius: 99px;
-    padding: 2px 10px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-  }
+  .pct-bar-wrap { display: flex; align-items: center; gap: 8px; }
+  .pct-bar-track { width: 48px; height: 4px; background: var(--surface-muted); border-radius: 99px; overflow: hidden; }
+  .pct-bar-fill { height: 100%; background: var(--text-muted); }
+  a.open-link, .export-store-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--accent); text-decoration: none; font: 500 13px var(--font); cursor: pointer; }
+  a.open-link { padding-left: 0; }
+  a.open-link:hover, .export-store-link:hover { text-decoration: underline; }
+  .oos-link { color: var(--danger); background: var(--danger-bg); border: 0; border-radius: 8px; min-width: 44px; min-height: 44px; padding: 0 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .sum-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--border); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .sum-row:first-child { border-top: 0; }
+  .sum-row span:last-child { color: var(--text-secondary); text-align: right; }
+  .flag-row + .flag-row { margin-top: 12px; }
+  .flag-head { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+  .flag-head span:last-child { color: var(--text-secondary); }
+  .osa-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 4px 0 8px; font-variant-numeric: tabular-nums; }
+  .osa-num { font-size: 32px; line-height: 1.2; font-weight: 600; }
+  .osa-detail { font-size: 13px; color: var(--text-secondary); text-align: right; }
+  .filter-box { margin-top: 12px; border-top: 1px solid var(--border); }
+  .filter-box > summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; list-style: none; font-weight: 600; color: var(--accent); }
+  .filter-box > summary::-webkit-details-marker { display: none; }
+  .filter-t::after { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 0 3px 10px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .filter-box[open] > summary .filter-t::after { transform: rotate(-135deg); margin-bottom: -2px; }
+  .filter-info { font-weight: 400; font-size: 13px; color: var(--text-secondary); text-align: right; }
+  .filter-box:not([open]) { margin-bottom: -8px; }
+  .filter-box .chip-row { margin-bottom: 0; }
+  #filterReset { margin-top: 12px; }
   /* Peluang order: SKU kosong di toko yang bisa dikejar (ada stock di DT) */
   .opp-item { border-top: 1px solid var(--border); }
-  .opp-item summary { list-style: none; cursor: pointer; padding: 10px 2px; display: grid; gap: 4px; }
+  .opp-item summary { list-style: none; cursor: pointer; padding: 12px 0; display: grid; gap: 4px; }
   .opp-item summary::-webkit-details-marker { display: none; }
   .opp-top { display: flex; align-items: flex-start; gap: 8px; }
-  .opp-name { font-size: 13.5px; font-weight: 600; line-height: 1.3; flex: 1; }
+  .opp-name { font-size: 14px; font-weight: 600; line-height: 1.3; flex: 1; }
   .opp-caret { color: var(--text-muted); font-size: 11px; padding-top: 3px; transition: transform .15s ease; }
   .opp-item[open] .opp-caret { transform: rotate(90deg); }
   .opp-meta { font-size: 12px; color: var(--text-secondary); padding-left: 2px; }
   .opp-meta b { color: var(--success); }
   .opp-detail { padding: 2px 2px 12px; display: grid; gap: 8px; }
   .opp-code { font: 500 11px ui-monospace, "SF Mono", Menlo, monospace; color: var(--text-muted); }
-  .opp-area { font-size: 12.5px; }
+  .opp-area { font-size: 13px; }
   .opp-area b { display: block; margin-bottom: 1px; }
   .opp-area .stock { color: var(--success); font-weight: 600; }
   .opp-area .empty { color: var(--danger); font-weight: 600; }
   .opp-area span.stores { color: var(--text-secondary); }
-  .export-store-link {
-    display: block;
-    margin-top: 2px;
-    color: var(--accent);
-    background: none;
-    border: none;
-    padding: 0;
-    font-size: 11px;
-    cursor: pointer;
-    text-decoration: underline;
-  }
 </style>
 </head>
 <body>
@@ -91,8 +96,8 @@
     <div class="appbar-head">
       <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l2-3h12l2 3"/><path d="M5 7v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7"/><path d="M9 14l2 2 4-4"/></svg></span>
       <div class="appbar-title">
-        <h1>Dashboard Rekap</h1>
-        <p>Rekap seluruh toko - Papua</p>
+        <h1>Rekap mingguan</h1>
+        <p>Stok toko Papua</p>
       </div>
     </div>
     <nav class="appbar-pills" aria-label="Akun dan bantuan">
@@ -102,47 +107,44 @@
     </nav>
   </header>
 
-  <div class="card" id="filterCard">
-    <span class="filter-label">Channel toko (LMT SPM / Local Minis / Haba DT)</span>
-    <div class="chip-row" id="channelChips" style="margin-bottom:0;"></div>
-    <span class="filter-label">Area</span>
-    <div class="chip-row" id="areaChips" style="margin-bottom:0;"></div>
-    <span class="filter-label">Flag SKU (COTC / Market making / NPD / Banded)</span>
-    <div class="chip-row" id="flagChips" style="margin-bottom:0;"></div>
-    <span class="filter-label">Bisnis Unit</span>
-    <div class="chip-row" id="buChips" style="margin-bottom:0;"></div>
-    <span class="filter-label">Toko</span>
-    <input id="storeQuery" type="text" placeholder="Cari nama toko">
-    <details id="storePicker" class="store-picker">
-      <summary id="storePickerSummary">Pilih toko manual</summary>
-      <div class="store-picker-actions">
-        <button type="button" id="storePickAll">Pilih semua</button>
-        <button type="button" id="storePickNone">Hapus pilihan</button>
-      </div>
-      <div id="storeChecklist" class="store-checklist"></div>
-    </details>
-    <p id="filterInfo" class="upload-status" style="margin-top:8px;"></p>
-    <button type="button" id="filterReset" style="font-size:12px; padding:5px 10px;">Reset filter</button>
-  </div>
-
-  <div class="card">
+  <div class="card" id="periodCard">
     <div class="row2">
       <div>
-        <label class="field-label">Bulan</label>
+        <label class="field-label" for="monthSel">Bulan</label>
         <select id="monthSel"></select>
       </div>
       <div>
-        <label class="field-label">Minggu (Senin - Minggu)</label>
+        <label class="field-label" for="weekSel">Minggu</label>
         <select id="weekSel"></select>
       </div>
     </div>
+    <details id="filterCard" class="filter-box">
+      <summary><span class="filter-t">Filter</span><span id="filterInfo" class="filter-info"></span></summary>
+      <span class="filter-label">Channel</span>
+      <div class="chip-row" id="channelChips"></div>
+      <span class="filter-label">Area</span>
+      <div class="chip-row" id="areaChips"></div>
+      <span class="filter-label">Flag SKU</span>
+      <div class="chip-row" id="flagChips"></div>
+      <span class="filter-label">Bisnis unit</span>
+      <div class="chip-row" id="buChips"></div>
+      <label class="filter-label" for="storeQuery">Toko</label>
+      <input id="storeQuery" type="text" placeholder="Cari nama toko">
+      <details id="storePicker" class="store-picker">
+        <summary id="storePickerSummary">Pilih toko manual</summary>
+        <div class="store-picker-actions">
+          <button type="button" id="storePickAll">Pilih semua</button>
+          <button type="button" id="storePickNone">Hapus pilihan</button>
+        </div>
+        <div id="storeChecklist" class="store-checklist"></div>
+      </details>
+      <button type="button" id="filterReset">Reset filter</button>
+    </details>
   </div>
 
-  <div id="loadingNote" class="upload-status">Memuat data...</div>
+  <div id="loadingNote" class="upload-status"><span class="sr-only">Memuat data toko...</span><div class="metric-grid" aria-hidden="true"><div class="metric-card"><div class="label">Total toko</div><i class="skel" style="width:56%;height:26px"></i></div><div class="metric-card"><div class="label">Sudah kirim</div><i class="skel" style="width:56%;height:26px"></i></div><div class="metric-card"><div class="label">Belum kirim</div><i class="skel" style="width:56%;height:26px"></i></div><div class="metric-card"><div class="label">Rata-rata kelengkapan</div><i class="skel" style="width:56%;height:26px"></i></div></div><div class="card skel-card" aria-hidden="true"><i class="skel" style="width:46%;height:14px"></i><i class="skel" style="width:30%;height:28px"></i><i class="skel" style="width:88%;height:12px"></i><i class="skel" style="width:64%;height:12px"></i></div><div class="card skel-card" aria-hidden="true"><i class="skel" style="width:40%;height:14px"></i><i class="skel" style="width:92%;height:12px"></i><i class="skel" style="width:76%;height:12px"></i><i class="skel" style="width:84%;height:12px"></i><i class="skel" style="width:58%;height:12px"></i></div></div>
 
   <div id="dashboardContent" style="display:none;">
-    <p class="upload-status" id="listVersionInfo" style="margin:0 0 10px;"></p>
-
     <div class="metric-grid">
       <div class="metric-card"><div class="label">Total toko</div><div class="value" id="mTotal">-</div></div>
       <div class="metric-card"><div class="label">Sudah kirim</div><div class="value" id="mSubmitted">-</div></div>
@@ -150,32 +152,38 @@
       <div class="metric-card"><div class="label">Rata-rata kelengkapan</div><div class="value" id="mAvgPct">-</div></div>
     </div>
 
-    <div class="card">
-      <p class="section-title" style="margin:0 0 8px;">On Shelf Availability (OSA)</p>
-      <div style="display:flex; justify-content:space-between; align-items:baseline;">
-        <span style="font-size:28px; font-weight:600;" id="mOsa">-</span>
-        <span style="font-size:12px; color:var(--text-secondary);" id="mOsaDetail"></span>
-      </div>
-      <p class="upload-status" style="margin-top:4px;">Barang yang ada di toko (stock &gt; 0) dibagi total target SKU wajib, lintas semua toko.</p>
+    <div class="card" id="osaCard">
+      <p class="section-title" style="margin:0;">On Shelf Availability (OSA)</p>
+      <div class="osa-head"><span class="osa-num" id="mOsa">-</span><span class="osa-detail" id="mOsaDetail"></span></div>
+      <div class="shelf big" aria-hidden="true"><i id="mOsaBar" style="width:0%"></i></div>
+      <p class="upload-status">SKU yang ada di toko (stock &gt; 0) dibagi total SKU wajib.</p>
+      <p class="section-title" style="margin:16px 0 8px;">Per flag</p>
+      <div id="flagAvailability"></div>
+    </div>
+
+    <div class="card" id="opportunityCard">
+      <p class="section-title" style="margin:0 0 4px;" id="oppTitle">Peluang order</p>
+      <p class="upload-status" id="oppSummary" style="margin:0 0 12px;"></p>
+      <div id="oppList"></div>
+      <button type="button" id="oppMore" style="display:none; width:100%; margin-top:8px;"></button>
     </div>
 
     <div class="card-row-desktop">
     <div class="card">
       <p class="section-title" style="margin:0 0 8px;">Per area</p>
       <div id="areaSummary"></div>
-      <p class="section-title" style="margin:14px 0 8px;">Per channel</p>
+    </div>
+    <div class="card">
+      <p class="section-title" style="margin:0 0 8px;">Per channel</p>
       <div id="channelSummary"></div>
     </div>
-
-    <div class="card">
-      <p class="section-title" style="margin:0 0 8px;">Ketersediaan barang per flag (semua toko)</p>
-      <div id="flagAvailability"></div>
-    </div>
     </div>
 
     <div class="card">
-      <p class="section-title" style="margin:0 0 8px;">Semua toko (yang sudah diisi ditampilkan lebih dulu)</p>
-      <button id="exportAllBtn" class="primary" style="width:100%; margin-bottom:10px;">Export rekap semua toko (bulan ini, format mentah .xlsx)</button>
+      <div class="table-head">
+        <p class="section-title" style="margin:0;">Semua toko</p>
+        <button id="exportAllBtn">Export bulan ini</button>
+      </div>
       <div class="table-wrap">
         <table class="recap-table">
           <thead>
@@ -194,12 +202,7 @@
       </div>
     </div>
 
-    <div class="card" id="opportunityCard">
-      <p class="section-title" style="margin:0 0 4px;" id="oppTitle">Peluang order</p>
-      <p class="upload-status" id="oppSummary" style="margin:0 0 10px;"></p>
-      <div id="oppList"></div>
-      <button type="button" id="oppMore" style="display:none; width:100%; margin-top:8px;"></button>
-    </div>
+    <p class="upload-status" id="listVersionInfo" style="margin:0 0 12px;"></p>
 
   </div>
 
@@ -225,8 +228,8 @@
 
 </div>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script type="module" src="js/dashboard.js?v=23"></script>
+<script src="js/status-banner.js?v=3" data-endpoint="https://script.google.com/macros/s/AKfycbzu8lO0vIulHD3ihJv4k7jAPT1WiCblCx7Su3eV93ymMd_awmDXUu3sa32aDXT3mssdiA/exec" data-fallback="status.json"></script>
+<script type="module" src="js/dashboard.js?v=50"></script>
 <script type="module" src="js/bottom-nav.js?v=3"></script>
-<script src="assets/status-banner.js?v=1" data-endpoint="https://script.google.com/macros/s/AKfycbzu8lO0vIulHD3ihJv4k7jAPT1WiCblCx7Su3eV93ymMd_awmDXUu3sa32aDXT3mssdiA/exec" data-fallback="status.json"></script>
 </body>
 </html>

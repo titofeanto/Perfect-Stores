@@ -347,7 +347,7 @@ function renderFlagFilterChips() {
   const labels = { all: 'Semua', PROMO: 'Promo (non-wajib)' };
   el('flagFilterRow').innerHTML = flags.map(f => {
     const label = labels[f] || FLAG_LABELS[f] || f;
-    return `<span class="chip ${flagFilter === f ? 'active' : ''}" data-flag="${f}">${label}</span>`;
+    return `<button type="button" class="chip ${flagFilter === f ? 'active' : ''}" data-flag="${f}">${label}</button>`;
   }).join('');
   el('flagFilterRow').querySelectorAll('.chip').forEach(chip => {
     chip.addEventListener('click', () => {

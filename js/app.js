@@ -664,7 +664,7 @@ function renderFlagFilterChips() {
   const flags = ['all', 'COTC', 'MARKET MAKING', 'NPD', 'BANDED'];
   el('flagFilterRow').innerHTML = flags.map(f => {
     const label = f === 'all' ? 'Semua' : (FLAG_LABELS[f] || f);
-    return `<span class="chip ${flagFilter === f ? 'active' : ''}" data-flag="${f}">${label}</span>`;
+    return `<button type="button" class="chip ${flagFilter === f ? 'active' : ''}" data-flag="${f}">${label}</button>`;
   }).join('');
   el('flagFilterRow').querySelectorAll('.chip').forEach(chip => {
     chip.addEventListener('click', () => {
@@ -1243,7 +1243,7 @@ function renderRecapFlagChips() {
   const flags = ['all', 'COTC', 'MARKET MAKING', 'NPD', 'BANDED'];
   el('recapFlagRow').innerHTML = flags.map(f => {
     const label = f === 'all' ? 'Semua' : (FLAG_LABELS[f] || f);
-    return `<span class="chip ${recapFlagFilter === f ? 'active' : ''}" data-flag="${f}">${label}</span>`;
+    return `<button type="button" class="chip ${recapFlagFilter === f ? 'active' : ''}" data-flag="${f}">${label}</button>`;
   }).join('');
   el('recapFlagRow').querySelectorAll('.chip').forEach(chip => {
     chip.addEventListener('click', () => {

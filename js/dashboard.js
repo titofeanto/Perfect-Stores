@@ -248,8 +248,8 @@ function toggleChoice(set, all, value) {
 
 function chipRowHtml(all, set, dataAttr, labelOf) {
   const allActive = set.size === all.length;
-  return `<span class="chip ${allActive ? 'active' : ''}" ${dataAttr}="__all__">Semua</span>`
-    + all.map(v => `<span class="chip ${!allActive && set.has(v) ? 'active' : ''}" ${dataAttr}="${esc(v)}">${esc(labelOf ? labelOf(v) : v)}</span>`).join('');
+  return `<button type="button" class="chip all ${allActive ? 'active' : ''}" aria-pressed="${allActive}" ${dataAttr}="__all__">Semua</button>`
+    + all.map(v => `<button type="button" class="chip ${!allActive && set.has(v) ? 'active' : ''}" aria-pressed="${!allActive && set.has(v)}" ${dataAttr}="${esc(v)}">${esc(labelOf ? labelOf(v) : v)}</button>`).join('');
 }
 
 function renderFilterChips() {
@@ -328,7 +328,7 @@ function renderFilterInfo(shownCount) {
   const visible = visibleStores();
   const checked = visible.filter(s => selectedStoreIds.has(s.id)).length;
   el('storePickerSummary').textContent = `Pilih toko manual (${checked} dari ${visible.length} dicentang)`;
-  el('filterInfo').textContent = `Menampilkan ${shownCount} dari ${stores.length} toko.`;
+  el('filterInfo').textContent = `${shownCount} dari ${stores.length} toko`;
 }
 
 function renderMetrics(rows) {
@@ -344,6 +344,8 @@ function renderMetrics(rows) {
   el('mNotSubmitted').textContent = notSubmitted;
   el('mAvgPct').textContent = avgPct + '%';
   el('mOsa').textContent = `${osaPct}%`;
+  const osaBar = el('mOsaBar'); // belum ada di HTML versi lama yang masih tersimpan di cache
+  if (osaBar) osaBar.style.width = osaPct + '%';
   el('mOsaDetail').textContent = `${totalAda}/${totalSku} SKU-toko tersedia`;
 }
 
@@ -353,9 +355,9 @@ function renderAreaSummary(rows) {
     const areaRows = rows.filter(r => r.store.area === area);
     const submitted = areaRows.filter(r => r.status === 'submitted').length;
     const avgPct = Math.round(areaRows.reduce((s, r) => s + r.summary.pct, 0) / areaRows.length);
-    return `<div style="display:flex; justify-content:space-between; padding:6px 0; border-top:1px solid var(--border);">
-      <span style="font-size:13px;">${area} (${areaRows.length} toko)</span>
-      <span style="font-size:12px; color:var(--text-secondary);">${submitted}/${areaRows.length} kirim &middot; rata-rata ${avgPct}%</span>
+    return `<div class="sum-row">
+      <span>${area} (${areaRows.length} toko)</span>
+      <span>${submitted}/${areaRows.length} kirim &middot; rata-rata ${avgPct}%</span>
     </div>`;
   }).join('');
 }
@@ -366,9 +368,9 @@ function renderChannelSummary(rows) {
     const chRows = rows.filter(r => r.store.scopeSlug === slug);
     const submitted = chRows.filter(r => r.status === 'submitted').length;
     const avgPct = Math.round(chRows.reduce((s, r) => s + r.summary.pct, 0) / chRows.length);
-    return `<div style="display:flex; justify-content:space-between; padding:6px 0; border-top:1px solid var(--border);">
-      <span style="font-size:13px;">${esc(channelLabel(slug))} (${chRows.length} toko)</span>
-      <span style="font-size:12px; color:var(--text-secondary);">${submitted}/${chRows.length} kirim &middot; rata-rata ${avgPct}%</span>
+    return `<div class="sum-row">
+      <span>${esc(channelLabel(slug))} (${chRows.length} toko)</span>
+      <span>${submitted}/${chRows.length} kirim &middot; rata-rata ${avgPct}%</span>
     </div>`;
   }).join('') : '<p class="upload-status" style="margin:4px 0;">Tidak ada data.</p>';
 }
@@ -400,12 +402,12 @@ function renderFlagAvailability(rows) {
     const stats = agg[flag];
     const pct = stats.total ? Math.round((stats.ada / stats.total) * 100) : 0;
     return `
-      <div style="margin-bottom:12px;">
-        <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+      <div class="flag-row">
+        <div class="flag-head">
           <span>${FLAG_LABELS[flag] || flag}</span>
-          <span style="color:var(--text-secondary);">${stats.ada}/${stats.total} toko-SKU tersedia &middot; ${pct}%</span>
+          <span>${stats.ada}/${stats.total} tersedia &middot; ${pct}%</span>
         </div>
-        <div class="pct-bar-track" style="width:100%; height:8px;"><div class="pct-bar-fill" style="width:${pct}%;"></div></div>
+        <div class="shelf soft" aria-hidden="true"><i style="width:${pct}%;"></i></div>
       </div>
     `;
   }).join('') || '<p class="upload-status">Belum ada data untuk periode ini.</p>';
@@ -432,7 +434,7 @@ function renderOpportunities(rows) {
   const noDt = all.length - chasable.length;
   const picked = allFlags.length && selectedFlags.size < allFlags.length
     ? [...selectedFlags].map(f => FLAG_LABELS[f] || f).join(' + ') : 'semua flag';
-  el('oppTitle').textContent = `Peluang order - ${picked}`;
+  el('oppTitle').textContent = `Peluang order, ${picked}`;
   const storeSku = all.reduce((s, o) => s + o.stores.length, 0);
   el('oppSummary').textContent = all.length
     ? `${chasable.length} SKU bisa dikejar (ada stock di DT) dari ${all.length} SKU yang kosong di toko (${storeSku} kombinasi toko-SKU).`
@@ -490,7 +492,7 @@ function renderTable(rows, week) {
   });
 
   if (!sorted.length) {
-    el('recapTableBody').innerHTML = '<tr><td colspan="7" style="white-space:normal;">Tidak ada toko yang cocok dengan filter.</td></tr>';
+    el('recapTableBody').innerHTML = '<tr><td colspan="7" style="white-space:normal;">Tidak ada toko yang cocok dengan filter</td></tr>';
     return;
   }
 
@@ -502,25 +504,25 @@ function renderTable(rows, week) {
     return `
       <tr>
         <td class="name-cell">${r.store.name}</td>
-        <td>${r.store.area}</td>
-        <td>${statusPillHtml(r.status)}</td>
-        <td>
+        <td class="area-cell">${r.store.area}</td>
+        <td class="status-cell">${statusPillHtml(r.status)}</td>
+        <td data-label="Lengkap">
           <div class="pct-bar-wrap">
             <div class="pct-bar-track"><div class="pct-bar-fill" style="width:${r.summary.pct}%;"></div></div>
             <span>${r.summary.lengkap}/${r.summary.total}</span>
           </div>
         </td>
-        <td>
+        <td data-label="OSA">
           <div class="pct-bar-wrap">
             <div class="pct-bar-track"><div class="pct-bar-fill" style="width:${r.summary.osaPct}%;"></div></div>
             <span>${r.summary.osaPct}%</span>
           </div>
         </td>
-        <td>${tidakAdaCell}</td>
-        <td>
-          <a class="open-link" href="${link}">Buka &rarr;</a>
+        <td data-label="Tidak ada">${tidakAdaCell}</td>
+        <td class="act-cell"><div class="row-actions">
+          <a class="open-link" href="${link}">Buka</a>
           <button type="button" class="export-store-link" data-store-id="${r.store.id}">Export</button>
-        </td>
+        </div></td>
       </tr>
     `;
   }).join('');
