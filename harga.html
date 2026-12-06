@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="css/style.css?v=50">
+<link rel="stylesheet" href="css/style.css?v=51">
 </head>
 <body>
 <div class="app">
@@ -93,7 +93,7 @@
       </svg>
       Download contoh template
     </a>
-    <label class="field-label" style="margin-top:10px;">File (kolom: Barcode, JenisHarga, NamaKompetitor, Harga)</label>
+    <label class="field-label" style="margin-top:10px;">File (kolom: Barcode, JenisHarga, NamaKompetitor, Harga; .xlsx/.xls, maks. 20 MB)</label>
     <input id="priceFileInput" type="file" accept=".xlsx,.xls">
     <p id="priceParsePreview" class="upload-status"></p>
     <div id="priceParseDetail"></div>
@@ -115,7 +115,7 @@
         <select id="promoChannelSel"></select>
       </div>
       <div>
-        <label class="field-label">File (kolom: SKU Code Mapping, SKU Description Current, RSP)</label>
+        <label class="field-label">File (kolom: SKU Code Mapping, SKU Description Current, RSP; maks. 20 MB)</label>
         <input id="promoFileInput" type="file" accept=".xlsx,.xls">
       </div>
     </div>
@@ -160,7 +160,7 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="js/status-banner.js?v=3" data-endpoint="https://script.google.com/macros/s/AKfycbzu8lO0vIulHD3ihJv4k7jAPT1WiCblCx7Su3eV93ymMd_awmDXUu3sa32aDXT3mssdiA/exec" data-fallback="status.json"></script>
-<script type="module" src="js/harga.js?v=50"></script>
+<script type="module" src="js/harga.js?v=51"></script>
 <script type="module" src="js/bottom-nav.js?v=3"></script>
 <script src="js/dl.js?v=2"></script>
 </body>

@@ -33,7 +33,7 @@ export function wireOosModal() {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
   el('oosScrollBtn').addEventListener('click', () => {
     const box = el('oosBox');
-    box.scrollTo({ top: box.scrollHeight, behavior: 'smooth' });
+    box.scrollTo({ top: box.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   });
   el('oosShareBtn').addEventListener('click', onShareOos);
   el('oosShareExcelBtn').addEventListener('click', onShareExcel);

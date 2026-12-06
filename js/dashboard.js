@@ -3,7 +3,7 @@ import { pickAccount, storeIsAllowed, switchAccount } from './store-filter.js?v=
 import { loadAllStores, loadAllVersions, versionIdForPeriod, resolveListVersion, skuListForStore } from './store-data.js?v=2';
 import { getWeeksForMonth, findWeekContaining, fmtShort, MONTHS_ID } from './weeks.js';
 import { summarizeEntry, buildOosDetail, normalizeField, fieldTotal, fieldIsEmpty } from './entry-utils.js?v=3';
-import { wireOosModal, showOosModal } from './oos-modal.js?v=7';
+import { wireOosModal, showOosModal } from './oos-modal.js?v=8';
 import { downloadAsExcel } from './export-utils.js';
 import { esc, fmtTotal } from './dt-stock.js?v=1';
 import { formatReportDate, loadDistributorStock, stockKeyOf, distCodeOf, distNameOf } from './stock-upload.js?v=4';

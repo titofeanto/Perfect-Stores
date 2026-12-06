@@ -11,6 +11,13 @@ import { downloadAsExcel } from './export-utils.js';
 
 const TODAY = new Date();
 const el = (id) => document.getElementById(id);
+// Cek tipe dan ukuran berkas sebelum dibaca, supaya pengguna tidak menunggu lalu ditolak.
+const MAX_XLSX_MB = 20;
+function excelFileError(file) {
+  if (!/\.(xlsx|xls)$/i.test(file.name)) return 'File harus Excel (.xlsx atau .xls). Pilih file lain.';
+  if (file.size > MAX_XLSX_MB * 1024 * 1024) return `File terlalu besar (${(file.size / 1048576).toFixed(1)} MB). Batas ${MAX_XLSX_MB} MB.`;
+  return '';
+}
 
 const FLAG_LABELS = { 'COTC': 'COTC', 'MARKET MAKING': 'Market making', 'NPD': 'NPD', 'BANDED': 'Banded' };
 const FLAG_CLASS = { 'COTC': 'flag-cotc', 'MARKET MAKING': 'flag-market', 'NPD': 'flag-npd', 'BANDED': 'flag-banded' };
@@ -284,6 +291,8 @@ async function refreshPromoUploadInfo() {
 function onPromoFileSelected(e) {
   const file = e.target.files[0];
   if (!file) return;
+  const fileErr = excelFileError(file);
+  if (fileErr) { pendingPromoParse = null; el('promoParsePreview').textContent = fileErr; el('promoSaveBtn').disabled = true; e.target.value = ''; return; }
   el('promoParsePreview').textContent = 'Membaca file...';
   el('promoSaveBtn').disabled = true;
   const reader = new FileReader();
@@ -347,12 +356,12 @@ function renderFlagFilterChips() {
   const labels = { all: 'Semua', PROMO: 'Promo (non-wajib)' };
   el('flagFilterRow').innerHTML = flags.map(f => {
     const label = labels[f] || FLAG_LABELS[f] || f;
-    return `<button type="button" class="chip ${flagFilter === f ? 'active' : ''}" data-flag="${f}">${label}</button>`;
+    return `<button type="button" class="chip ${flagFilter === f ? 'active' : ''}" aria-pressed="${flagFilter === f}" data-flag="${f}">${label}</button>`;
   }).join('');
   el('flagFilterRow').querySelectorAll('.chip').forEach(chip => {
     chip.addEventListener('click', () => {
       flagFilter = chip.dataset.flag;
-      el('flagFilterRow').querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.flag === flagFilter));
+      el('flagFilterRow').querySelectorAll('.chip').forEach(c => { c.classList.toggle('active', c.dataset.flag === flagFilter); c.setAttribute('aria-pressed', String(c.dataset.flag === flagFilter)); });
       renderProductList();
     });
   });
@@ -676,7 +685,7 @@ function onBarcodeDetected(rawValue) {
   renderProductList();
   const card = document.querySelector(`.sku-item[data-key="${priceKey(product)}"]`);
   if (card) {
-    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    card.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
     card.classList.add('flash-highlight');
     setTimeout(() => card.classList.remove('flash-highlight'), 1600);
   }
@@ -686,6 +695,8 @@ function onBarcodeDetected(rawValue) {
 function onPriceFileSelected(e) {
   const file = e.target.files[0];
   if (!file) return;
+  const fileErr = excelFileError(file);
+  if (fileErr) { pendingPriceParse = null; el('priceParsePreview').textContent = fileErr; el('priceParseDetail').innerHTML = ''; el('priceSaveBtn').disabled = true; e.target.value = ''; return; }
   el('priceParsePreview').textContent = 'Membaca file...';
   el('priceParseDetail').innerHTML = '';
   el('priceSaveBtn').disabled = true;

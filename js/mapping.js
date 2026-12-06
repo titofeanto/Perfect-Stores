@@ -3,6 +3,13 @@ import { pickAccount, switchAccount } from './store-filter.js?v=2';
 import { loadStores } from './store-data.js?v=2';
 
 const el = (id) => document.getElementById(id);
+// Cek tipe dan ukuran berkas sebelum dibaca, supaya pengguna tidak menunggu lalu ditolak.
+const MAX_XLSX_MB = 20;
+function excelFileError(file) {
+  if (!/\.(xlsx|xls)$/i.test(file.name)) return 'File harus Excel (.xlsx atau .xls). Pilih file lain.';
+  if (file.size > MAX_XLSX_MB * 1024 * 1024) return `File terlalu besar (${(file.size / 1048576).toFixed(1)} MB). Batas ${MAX_XLSX_MB} MB.`;
+  return '';
+}
 let stores = [];
 let pendingMapping = null;
 
@@ -40,6 +47,8 @@ function findStore(storeCellValue) {
 function onFileSelected(e) {
   const file = e.target.files[0];
   if (!file) return;
+  const fileErr = excelFileError(file);
+  if (fileErr) { pendingMapping = null; el('mappingParsePreview').textContent = fileErr; el('mappingParseDetail').innerHTML = ''; el('mappingDownloadBtn').disabled = true; e.target.value = ''; return; }
   el('mappingParsePreview').textContent = 'Membaca file...';
   el('mappingParseDetail').innerHTML = '';
   el('mappingDownloadBtn').disabled = true;

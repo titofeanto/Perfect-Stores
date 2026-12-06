@@ -8,7 +8,7 @@ import { pushStockToMonitoring } from './monitoring-sync.js?v=2';
 import { supportsNativeBarcodeDetector, startNativeScan, stopNativeScan, startFallbackScan, stopFallbackScan } from './barcode-scan.js';
 import { parsePurchaseWorkbook } from './purchase-upload.js';
 import { computeDtStock, dtCodesHtml, fmtTotal, hasDistributorData, esc } from './dt-stock.js?v=1';
-import { wireOosModal, showOosModal } from './oos-modal.js?v=7';
+import { wireOosModal, showOosModal } from './oos-modal.js?v=8';
 import { loadPromoSku, loadPriceEntry, savePriceField, loadCompetitors, addCompetitor, updateCompetitor } from './harga-data.js';
 import { FIELDS, EDITABLE_FIELDS, fieldTotal, fieldIsEmpty, normalizeField, statusOf, buildOosDetail } from './entry-utils.js?v=3';
 
@@ -64,6 +64,13 @@ let saveTimers = {};
 let currentTab = 'input';
 
 const el = (id) => document.getElementById(id);
+// Cek tipe dan ukuran berkas sebelum dibaca, supaya pengguna tidak menunggu lalu ditolak.
+const MAX_XLSX_MB = 20;
+function excelFileError(file) {
+  if (!/\.(xlsx|xls)$/i.test(file.name)) return 'File harus Excel (.xlsx atau .xls). Pilih file lain.';
+  if (file.size > MAX_XLSX_MB * 1024 * 1024) return `File terlalu besar (${(file.size / 1048576).toFixed(1)} MB). Batas ${MAX_XLSX_MB} MB.`;
+  return '';
+}
 
 // Satu sub-field {karton, lusin, pcs} -> total pcs. 1 lusin selalu = 12 pcs.
 // (fieldTotal, fieldIsEmpty, normalizeField, statusOf sekarang diimpor dari entry-utils.js)
@@ -664,13 +671,13 @@ function renderFlagFilterChips() {
   const flags = ['all', 'COTC', 'MARKET MAKING', 'NPD', 'BANDED'];
   el('flagFilterRow').innerHTML = flags.map(f => {
     const label = f === 'all' ? 'Semua' : (FLAG_LABELS[f] || f);
-    return `<button type="button" class="chip ${flagFilter === f ? 'active' : ''}" data-flag="${f}">${label}</button>`;
+    return `<button type="button" class="chip ${flagFilter === f ? 'active' : ''}" aria-pressed="${flagFilter === f}" data-flag="${f}">${label}</button>`;
   }).join('');
   el('flagFilterRow').querySelectorAll('.chip').forEach(chip => {
     chip.addEventListener('click', () => {
       flagFilter = chip.dataset.flag;
       el('flagFilterRow').querySelectorAll('.chip').forEach(c => {
-        c.classList.toggle('active', c.dataset.flag === flagFilter);
+        c.classList.toggle('active', c.dataset.flag === flagFilter); c.setAttribute('aria-pressed', String(c.dataset.flag === flagFilter));
       });
       renderSkuList();
     });
@@ -1243,7 +1250,7 @@ function renderRecapFlagChips() {
   const flags = ['all', 'COTC', 'MARKET MAKING', 'NPD', 'BANDED'];
   el('recapFlagRow').innerHTML = flags.map(f => {
     const label = f === 'all' ? 'Semua' : (FLAG_LABELS[f] || f);
-    return `<button type="button" class="chip ${recapFlagFilter === f ? 'active' : ''}" data-flag="${f}">${label}</button>`;
+    return `<button type="button" class="chip ${recapFlagFilter === f ? 'active' : ''}" aria-pressed="${recapFlagFilter === f}" data-flag="${f}">${label}</button>`;
   }).join('');
   el('recapFlagRow').querySelectorAll('.chip').forEach(chip => {
     chip.addEventListener('click', () => {
@@ -1439,7 +1446,7 @@ function jumpToSku(barcode, toastMessage) {
   renderSkuList();
   const card = document.querySelector(`.sku-item[data-barcode="${barcode}"]`);
   if (card) {
-    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    card.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
     card.classList.add('flash-highlight');
     setTimeout(() => card.classList.remove('flash-highlight'), 1600);
   }
@@ -1665,6 +1672,8 @@ function onStockFileSelected(e) {
   const file = e.target.files[0];
   if (!file) return;
   if (!stockTarget || !stockTarget.key) { showToast('Pilih area dan distributor dulu', 'danger'); e.target.value = ''; return; }
+  const fileErr = excelFileError(file);
+  if (fileErr) { pendingStockParse = null; el('stockParsePreview').textContent = fileErr; el('stockMatch').innerHTML = ''; el('stockSaveBtn').disabled = true; e.target.value = ''; return; }
   const reader = new FileReader();
   reader.onload = (ev) => {
     try {
@@ -1883,6 +1892,8 @@ async function processPurchaseRows(rows) {
 function onMasukFileSelected(e) {
   const file = e.target.files[0];
   if (!file) return;
+  const fileErr = excelFileError(file);
+  if (fileErr) { lastMasukFile = null; pendingMasukResult = null; masukDetected = null; el('masukParsePreview').textContent = fileErr; el('masukCheck').innerHTML = ''; el('masukPreviewDetail').innerHTML = ''; el('masukSaveBtn').disabled = true; e.target.value = ''; return; }
   lastMasukFile = file;
   masukAck = false;
   processMasukFile(file);
