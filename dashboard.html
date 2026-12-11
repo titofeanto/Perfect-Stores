@@ -70,6 +70,28 @@
   .filter-box:not([open]) { margin-bottom: -8px; }
   .filter-box .chip-row { margin-bottom: 0; }
   #filterReset { margin-top: 12px; }
+  /* Filter dropdown multi-pilih: tombol berisi label + nilai terpilih, buka daftar centang */
+  .dd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+  .dd { position: relative; min-width: 0; }
+  .dd > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 6px;
+    min-height: 52px; padding: 6px 10px 6px 12px; border: 1.5px solid var(--border); border-radius: var(--radius); background: var(--field); }
+  .dd > summary::-webkit-details-marker { display: none; }
+  .dd > summary::after { content: ""; grid-row: 1 / 3; grid-column: 2; width: 7px; height: 7px; margin: 0 4px 3px 0; border: solid var(--text-secondary); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .15s ease; }
+  .dd[open] > summary::after { transform: rotate(-135deg); margin-bottom: -3px; }
+  .dd[open] > summary, .dd > summary:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-bg); outline: none; }
+  .dd.narrowed > summary { border-color: var(--accent); }
+  .dd-k { font-size: 11px; font-weight: 600; color: var(--text-secondary); }
+  .dd-v { font-size: 14px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dd.narrowed .dd-v { color: var(--accent); }
+  .dd-panel { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; width: max(100%, 240px); max-width: calc(100vw - 32px); max-height: 300px; overflow-y: auto; overscroll-behavior: contain;
+    padding: 6px; background: var(--surface-solid); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: 0 12px 32px rgb(var(--shadow-rgb) / .18); }
+  .dd:nth-child(even) .dd-panel { left: auto; right: 0; }
+  .dd-opt { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; border-radius: 8px; font-size: 14px; cursor: pointer; }
+  .dd-opt:hover { background: var(--accent-bg); }
+  .dd-opt input { width: 18px; height: 18px; min-height: 0; margin: 0; flex: none; accent-color: var(--accent); }
+  .dd-opt.dd-all { font-weight: 600; border-bottom: 1px solid var(--border); border-radius: 8px 8px 0 0; margin-bottom: 4px; }
+  .dd-opt span { flex: 1; }
+  .dd-opt small { color: var(--text-muted); }
   /* Kartu yang bisa dilipat: judul + ringkasan selalu tampil, detail dibuka manual */
   .collapse-card.filter-box { margin: 0 0 12px; border-top: 1px solid var(--glass-edge); }
   .collapse-card > summary { font-size: 15px; color: var(--text); }
@@ -135,16 +157,7 @@
     </div>
     <details id="filterCard" class="filter-box">
       <summary><span class="filter-t">Filter</span><span id="filterInfo" class="filter-info"></span></summary>
-      <span class="filter-label">Channel</span>
-      <div class="chip-row" id="channelChips"></div>
-      <span class="filter-label">Area</span>
-      <div class="chip-row" id="areaChips"></div>
-      <span class="filter-label">Flag SKU</span>
-      <div class="chip-row" id="flagChips"></div>
-      <span class="filter-label">Bisnis unit</span>
-      <div class="chip-row" id="buChips"></div>
-      <span class="filter-label">Category</span>
-      <div class="chip-row" id="categoryChips"></div>
+      <div class="dd-grid" id="filterDropdowns"></div>
       <label class="filter-label" for="storeQuery">Toko</label>
       <input id="storeQuery" type="text" placeholder="Cari nama toko">
       <details id="storePicker" class="store-picker">
@@ -259,7 +272,7 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="js/status-banner.js?v=3" data-endpoint="https://script.google.com/macros/s/AKfycbzu8lO0vIulHD3ihJv4k7jAPT1WiCblCx7Su3eV93ymMd_awmDXUu3sa32aDXT3mssdiA/exec" data-fallback="status.json"></script>
-<script type="module" src="js/dashboard.js?v=53"></script>
+<script type="module" src="js/dashboard.js?v=54"></script>
 <script type="module" src="js/bottom-nav.js?v=3"></script>
 </body>
 </html>

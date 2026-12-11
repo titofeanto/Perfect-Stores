@@ -352,76 +352,79 @@ function resetFilters(rerender) {
   selectedStoreIds = new Set(stores.map(s => s.id));
   storeQuery = '';
   el('storeQuery').value = '';
-  renderFilterChips();
+  renderFilterDropdowns();
   renderStoreChecklist();
   if (rerender) renderDashboard();
 }
 
-// Semua terpilih + klik satu chip = tampilkan hanya yang itu. Selain itu chip bekerja sebagai
-// toggle; kalau semua dicopot, kembali ke "semua". Chip "Semua" memilih semuanya lagi.
-function toggleChoice(set, all, value) {
-  if (set.size === all.length) { set.clear(); set.add(value); }
-  else if (set.has(value)) { set.delete(value); if (!set.size) all.forEach(v => set.add(v)); }
-  else set.add(value);
+// Filter multi-pilih dalam bentuk dropdown berisi centang. Set berisi nilai yang dicentang;
+// semua dicentang = tidak ada filter. storeLevel: filter toko (daftar "Pilih toko manual" ikut berubah).
+const FILTER_DEFS = [
+  { key: 'channel', title: 'Channel', all: () => allChannels, sel: () => selectedChannels, storeLevel: true,
+    label: slug => channelLabel(slug), count: slug => stores.filter(s => s.scopeSlug === slug).length },
+  { key: 'area', title: 'Area', all: () => allAreas, sel: () => selectedAreas, storeLevel: true,
+    label: a => a, count: a => stores.filter(s => s.area === a).length },
+  { key: 'flag', title: 'Flag SKU', all: () => allFlags, sel: () => selectedFlags, label: f => FLAG_LABELS[f] || f },
+  { key: 'bu', title: 'Bisnis unit', all: () => allBus, sel: () => selectedBus, label: v => v },
+  { key: 'category', title: 'Category', all: () => allCategories, sel: () => selectedCategories, label: v => v }
+];
+
+function ddValueText(f) {
+  const all = f.all(), set = f.sel();
+  if (set.size === all.length) return 'Semua';
+  if (!set.size) return 'Belum dipilih';
+  if (set.size === 1) return f.label([...set][0]);
+  return `${set.size} dari ${all.length} dipilih`;
 }
 
-function chipRowHtml(all, set, dataAttr, labelOf) {
-  const allActive = set.size === all.length;
-  return `<button type="button" class="chip all ${allActive ? 'active' : ''}" aria-pressed="${allActive}" ${dataAttr}="__all__">Semua</button>`
-    + all.map(v => `<button type="button" class="chip ${!allActive && set.has(v) ? 'active' : ''}" aria-pressed="${!allActive && set.has(v)}" ${dataAttr}="${esc(v)}">${esc(labelOf ? labelOf(v) : v)}</button>`).join('');
+function renderFilterDropdowns() {
+  const box = el('filterDropdowns');
+  box.innerHTML = FILTER_DEFS.map(f => `
+    <details class="dd" data-key="${f.key}">
+      <summary><span class="dd-k">${esc(f.title)}</span><span class="dd-v"></span></summary>
+      <div class="dd-panel" role="group" aria-label="${esc(f.title)}">
+        <label class="dd-opt dd-all"><input type="checkbox" value="__all__"><span>Semua</span></label>
+        ${f.all().map(v => `<label class="dd-opt"><input type="checkbox" value="${esc(v)}"><span>${esc(f.label(v))}</span>${f.count ? `<small>${f.count(v)}</small>` : ''}</label>`).join('')}
+      </div>
+    </details>`).join('');
+  FILTER_DEFS.forEach(f => {
+    const dd = box.querySelector(`.dd[data-key="${f.key}"]`);
+    syncDropdown(f, dd);
+    dd.addEventListener('toggle', () => {
+      if (dd.open) box.querySelectorAll('.dd[open]').forEach(o => { if (o !== dd) o.open = false; });
+    });
+    dd.querySelector('.dd-panel').addEventListener('change', (e) => {
+      const v = e.target.value, set = f.sel();
+      if (v === '__all__') { set.clear(); if (e.target.checked) f.all().forEach(x => set.add(x)); }
+      else if (e.target.checked) set.add(v); else set.delete(v);
+      syncDropdown(f, dd);
+      if (f.key === 'flag') oppShowAll = false;
+      if (f.storeLevel) renderStoreChecklist();
+      renderDashboard();
+    });
+  });
 }
 
-function renderFilterChips() {
-  const channelCount = slug => stores.filter(s => s.scopeSlug === slug).length;
-  el('channelChips').innerHTML = chipRowHtml(allChannels, selectedChannels, 'data-channel', slug => `${channelLabel(slug)} (${channelCount(slug)})`);
-  el('channelChips').querySelectorAll('.chip').forEach(chip => {
-    chip.addEventListener('click', () => {
-      const v = chip.dataset.channel;
-      if (v === '__all__') selectedChannels = new Set(allChannels); else toggleChoice(selectedChannels, allChannels, v);
-      renderFilterChips();
-      renderStoreChecklist();
-      renderDashboard();
-    });
-  });
-  el('areaChips').innerHTML = chipRowHtml(allAreas, selectedAreas, 'data-area');
-  el('flagChips').innerHTML = chipRowHtml(allFlags, selectedFlags, 'data-flag', f => FLAG_LABELS[f] || f);
-  el('buChips').innerHTML = chipRowHtml(allBus, selectedBus, 'data-bu');
-  el('categoryChips').innerHTML = chipRowHtml(allCategories, selectedCategories, 'data-category');
-  el('areaChips').querySelectorAll('.chip').forEach(chip => {
-    chip.addEventListener('click', () => {
-      const v = chip.dataset.area;
-      if (v === '__all__') selectedAreas = new Set(allAreas); else toggleChoice(selectedAreas, allAreas, v);
-      renderFilterChips();
-      renderStoreChecklist();
-      renderDashboard();
-    });
-  });
-  el('flagChips').querySelectorAll('.chip').forEach(chip => {
-    chip.addEventListener('click', () => {
-      const v = chip.dataset.flag;
-      if (v === '__all__') selectedFlags = new Set(allFlags); else toggleChoice(selectedFlags, allFlags, v);
-      oppShowAll = false;
-      renderFilterChips();
-      renderDashboard();
-    });
-  });
-  el('buChips').querySelectorAll('.chip').forEach(chip => {
-    chip.addEventListener('click', () => {
-      const v = chip.dataset.bu;
-      if (v === '__all__') selectedBus = new Set(allBus); else toggleChoice(selectedBus, allBus, v);
-      renderFilterChips();
-      renderDashboard();
-    });
-  });
-  el('categoryChips').querySelectorAll('.chip').forEach(chip => {
-    chip.addEventListener('click', () => {
-      const v = chip.dataset.category;
-      if (v === '__all__') selectedCategories = new Set(allCategories); else toggleChoice(selectedCategories, allCategories, v);
-      renderFilterChips();
-      renderDashboard();
-    });
+function syncDropdown(f, dd) {
+  const all = f.all(), set = f.sel();
+  dd.querySelector('.dd-v').textContent = ddValueText(f);
+  dd.classList.toggle('narrowed', set.size < all.length);
+  dd.querySelectorAll('input').forEach(cb => {
+    if (cb.value === '__all__') {
+      cb.checked = set.size === all.length;
+      cb.indeterminate = set.size > 0 && set.size < all.length;
+    } else cb.checked = set.has(cb.value);
   });
 }
+
+// Dropdown tertutup saat tap di luar atau tekan Escape.
+document.addEventListener('click', (e) => {
+  document.querySelectorAll('#filterDropdowns .dd[open]').forEach(dd => { if (!dd.contains(e.target)) dd.open = false; });
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  document.querySelectorAll('#filterDropdowns .dd[open]').forEach(dd => { dd.open = false; dd.querySelector('summary').focus(); });
+});
 
 // Toko yang lolos filter Area + kotak cari (dasar untuk daftar centang di bawah).
 function visibleStores() {
@@ -567,8 +570,8 @@ function renderOpportunities(rows) {
   const chasable = all.filter(o => o.chase > 0)
     .sort((a, b) => b.chase - a.chase || b.stores.length - a.stores.length || a.name.localeCompare(b.name));
   const noDt = all.length - chasable.length;
-  const picked = allFlags.length && selectedFlags.size < allFlags.length
-    ? [...selectedFlags].map(f => FLAG_LABELS[f] || f).join(' + ') : 'semua flag';
+  const picked = !selectedFlags.size ? 'tidak ada flag dipilih'
+    : selectedFlags.size < allFlags.length ? [...selectedFlags].map(f => FLAG_LABELS[f] || f).join(' + ') : 'semua flag';
   el('oppTitle').textContent = `Peluang order, ${picked}`;
   const storeSku = all.reduce((s, o) => s + o.stores.length, 0);
   el('oppSummary').textContent = all.length
