@@ -7,6 +7,7 @@ import { wireOosModal, showOosModal } from './oos-modal.js?v=8';
 import { downloadAsExcel } from './export-utils.js';
 import { esc, fmtTotal } from './dt-stock.js?v=1';
 import { formatReportDate, loadDistributorStock, stockKeyOf, distCodeOf, distNameOf } from './stock-upload.js?v=4';
+import { loadCompetitors } from './harga-data.js';
 
 const TODAY = new Date();
 const el = (id) => document.getElementById(id);
@@ -22,6 +23,7 @@ let rowsByStoreId = {};
 let entriesByStore = null; // hasil fetch minggu terpilih; null = belum dimuat
 // Filter dashboard. Set berisi nilai yang DIPILIH; semua terpilih = tidak ada filter.
 const NO_BU = 'Lainnya';
+const NO_CATEGORY = 'Lainnya';
 const CHANNEL_ORDER = ['lmt-spm', 'local-minis', 'haba-dt'];
 const CHANNEL_LABELS = { 'lmt-spm': 'LMT SPM', 'local-minis': 'Local Minis', 'haba-dt': 'Haba DT' };
 const channelLabel = slug => CHANNEL_LABELS[slug] || slug;
@@ -29,13 +31,20 @@ let allChannels = [];
 let selectedChannels = new Set();
 let allAreas = [];
 let allBus = [];
+let allCategories = [];
 let selectedAreas = new Set();
 let selectedBus = new Set();
+let selectedCategories = new Set();
 let allFlags = [];
 let selectedFlags = new Set();
 let oppShowAll = false;
 let selectedStoreIds = new Set();
 let storeQuery = '';
+let competitorsPromise = null; // barcode -> {competitorId: {brand, productName, packSize}}, dari Survei Harga (dimuat sekali, saat dibutuhkan)
+function getCompetitors() {
+  if (!competitorsPromise) competitorsPromise = loadCompetitors();
+  return competitorsPromise;
+}
 
 async function init() {
   await authReady;
@@ -66,6 +75,7 @@ async function init() {
   el('weekSel').addEventListener('change', loadAndRender);
   wireOosModal();
   el('exportAllBtn').addEventListener('click', exportAllStores);
+  el('exportPriceBtn').addEventListener('click', exportPriceData);
 
   await loadAndRender();
 }
@@ -157,7 +167,7 @@ function renderDashboard() {
     if (!weekStoreIds.has(store.id) && !entry) continue;
     const listVersion = resolveListVersion(versionsMeta, entry, week.periodKey);
     const skuList = skuListFor(store, listVersion).filter(sku =>
-      selectedBus.has(sku.bu || NO_BU) && selectedFlags.has(sku.flag || 'COTC'));
+      selectedBus.has(sku.bu || NO_BU) && selectedFlags.has(sku.flag || 'COTC') && selectedCategories.has(sku.category || NO_CATEGORY));
     if (!skuList.length) continue;
     const summary = summarizeEntry(entry ? entry.items : null, skuList);
     const oosDetail = buildOosDetail(entry ? entry.items : null, skuList, distStockByArea[stockKeyOf(store)] || {});
@@ -209,6 +219,9 @@ function initFilters() {
   const buSet = new Set();
   for (const list of Object.values(skuListCache)) for (const sku of list) buSet.add(sku.bu || NO_BU);
   allBus = [...buSet].sort();
+  const categorySet = new Set();
+  for (const list of Object.values(skuListCache)) for (const sku of list) categorySet.add(sku.category || NO_CATEGORY);
+  allCategories = [...categorySet].sort();
   const flagSet = new Set();
   for (const list of Object.values(skuListCache)) for (const sku of list) flagSet.add(sku.flag || 'COTC');
   allFlags = [...flagSet].sort((a, b) => {
@@ -228,6 +241,7 @@ function resetFilters(rerender) {
   selectedChannels = new Set(allChannels);
   selectedAreas = new Set(allAreas);
   selectedBus = new Set(allBus);
+  selectedCategories = new Set(allCategories);
   selectedFlags = new Set(allFlags);
   oppShowAll = false;
   selectedStoreIds = new Set(stores.map(s => s.id));
@@ -267,6 +281,7 @@ function renderFilterChips() {
   el('areaChips').innerHTML = chipRowHtml(allAreas, selectedAreas, 'data-area');
   el('flagChips').innerHTML = chipRowHtml(allFlags, selectedFlags, 'data-flag', f => FLAG_LABELS[f] || f);
   el('buChips').innerHTML = chipRowHtml(allBus, selectedBus, 'data-bu');
+  el('categoryChips').innerHTML = chipRowHtml(allCategories, selectedCategories, 'data-category');
   el('areaChips').querySelectorAll('.chip').forEach(chip => {
     chip.addEventListener('click', () => {
       const v = chip.dataset.area;
@@ -289,6 +304,14 @@ function renderFilterChips() {
     chip.addEventListener('click', () => {
       const v = chip.dataset.bu;
       if (v === '__all__') selectedBus = new Set(allBus); else toggleChoice(selectedBus, allBus, v);
+      renderFilterChips();
+      renderDashboard();
+    });
+  });
+  el('categoryChips').querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const v = chip.dataset.category;
+      if (v === '__all__') selectedCategories = new Set(allCategories); else toggleChoice(selectedCategories, allCategories, v);
       renderFilterChips();
       renderDashboard();
     });
@@ -660,6 +683,95 @@ async function exportAllStores() {
     downloadAsExcel(allRows, `rekap_semua_toko_${el('monthSel').value}.xlsx`, 'Rekap');
   } catch (err) {
     console.error('Gagal export semua toko:', err);
+    alert('Gagal export: ' + (err.message || err));
+  } finally {
+    btn.textContent = original;
+    btn.disabled = false;
+  }
+}
+
+// monthSel menyimpan "YYYY-M" (bulan 0-based, tanpa nol di depan), sedangkan priceEntries
+// (disimpan dari halaman Survei Harga) memakai periodKey bulanan "YYYY-MM" (1-based, 2 digit).
+function monthlyPeriodKey() {
+  const [y, m] = el('monthSel').value.split('-').map(Number);
+  return `${y}-${String(m + 1).padStart(2, '0')}`;
+}
+
+// Baris 1 produk x 1 jenis harga (Unilever atau salah satu kompetitor) -- sama seperti
+// appendPriceRows di harga.js, dipakai untuk export harga & kompetitor dari dashboard.
+function appendPriceRows(rows, store, periodKey, key, it, meta, allCompetitors) {
+  meta = meta || {};
+  if (it.unileverPrice !== undefined && it.unileverPrice !== '' && it.unileverPrice !== null) {
+    rows.push({
+      Toko: store.name, Area: store.area, Channel: channelLabel(store.scopeSlug), Bulan: periodKey,
+      Barcode: meta.barcode || key, PCCode: meta.pcode || '', NamaProduk: meta.name || '',
+      Flag: meta.flag || 'Promo', Category: meta.category || '',
+      JenisHarga: 'Unilever', NamaKompetitor: '', UkuranKemasanKompetitor: '',
+      Harga: it.unileverPrice
+    });
+  }
+  const compPrices = it.competitorPrices || {};
+  for (const [cid, price] of Object.entries(compPrices)) {
+    if (price === '' || price === undefined || price === null) continue;
+    const c = (allCompetitors[meta.barcode || key] || {})[cid] || {};
+    rows.push({
+      Toko: store.name, Area: store.area, Channel: channelLabel(store.scopeSlug), Bulan: periodKey,
+      Barcode: meta.barcode || key, PCCode: meta.pcode || '', NamaProduk: meta.name || '',
+      Flag: meta.flag || 'Promo', Category: meta.category || '',
+      JenisHarga: 'Kompetitor', NamaKompetitor: c.brand ? `${c.brand} - ${c.productName || ''}` : '', UkuranKemasanKompetitor: c.packSize || '',
+      Harga: price
+    });
+  }
+}
+
+// Export data Survei Harga (harga toko + kompetitor) untuk bulan yang dipilih, dibatasi
+// ke toko yang lolos filter dashboard (Channel/Area/Toko) dan SKU yang lolos filter
+// Flag/Bisnis unit/Category -- supaya hasil export selalu sinkron dengan apa yang sedang
+// dilihat di dashboard.
+async function exportPriceData() {
+  const btn = el('exportPriceBtn');
+  const original = btn.textContent;
+  btn.textContent = 'Menyiapkan export...';
+  btn.disabled = true;
+  try {
+    const periodKey = monthlyPeriodKey();
+    const allCompetitors = await getCompetitors();
+    const activeIds = new Set(activeStores().map(s => s.id));
+    const q = query(collection(db, 'priceEntries'), where('periodKey', '==', periodKey));
+    const snap = await getDocs(q);
+    const rows = [];
+    snap.forEach(d => {
+      const data = d.data();
+      const store = stores.find(s => s.id === data.storeId);
+      if (!store || !activeIds.has(store.id)) return;
+      const versionId = versionIdForPeriod(versionsMeta, `${periodKey}-01`);
+      const skuList = skuListFor(store, versionId);
+      const lookup = Object.fromEntries(skuList.map(s => [s.barcode, s]));
+      const items = data.items || {};
+      for (const [key, it] of Object.entries(items)) {
+        const sku = lookup[key];
+        if (sku) {
+          const lolos = selectedBus.has(sku.bu || NO_BU) && selectedFlags.has(sku.flag || 'COTC') && selectedCategories.has(sku.category || NO_CATEGORY);
+          if (!lolos) continue;
+          appendPriceRows(rows, store, periodKey, key, it, sku, allCompetitors);
+        } else {
+          // Produk ad-hoc (ditambah manual di luar SKU wajib) -- selalu diikutkan, tidak ikut filter SKU.
+          const adhoc = {
+            barcode: key.startsWith('PC-') ? null : key,
+            pcode: key.startsWith('PC-') ? key.slice(3) : null,
+            name: it.productName || `Produk (${key})`
+          };
+          appendPriceRows(rows, store, periodKey, key, it, adhoc, allCompetitors);
+        }
+      }
+    });
+    if (!rows.length) {
+      alert('Belum ada data harga & kompetitor untuk bulan ini sesuai filter yang dipilih.');
+      return;
+    }
+    downloadAsExcel(rows, `harga_kompetitor_${periodKey}.xlsx`, 'Harga');
+  } catch (err) {
+    console.error('Gagal export harga & kompetitor:', err);
     alert('Gagal export: ' + (err.message || err));
   } finally {
     btn.textContent = original;

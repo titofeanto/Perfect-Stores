@@ -62,7 +62,7 @@
   .osa-num { font-size: 32px; line-height: 1.2; font-weight: 600; }
   .osa-detail { font-size: 13px; color: var(--text-secondary); text-align: right; }
   .filter-box { margin-top: 12px; border-top: 1px solid var(--border); }
-  .filter-box > summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; list-style: none; font-weight: 600; color: var(--accent); }
+  .filter-box > summary { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; min-height: 44px; cursor: pointer; list-style: none; font-weight: 600; color: var(--accent); }
   .filter-box > summary::-webkit-details-marker { display: none; }
   .filter-t::after { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 0 3px 10px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
   .filter-box[open] > summary .filter-t::after { transform: rotate(-135deg); margin-bottom: -2px; }
@@ -70,6 +70,10 @@
   .filter-box:not([open]) { margin-bottom: -8px; }
   .filter-box .chip-row { margin-bottom: 0; }
   #filterReset { margin-top: 12px; }
+  #opportunityCard.filter-box { margin-top: 0; border-top: none; }
+  #opportunityCard.filter-box:not([open]) { margin-bottom: 0; }
+  #opportunityCard > summary { font-size: 15px; }
+  #oppSummary { flex: 1 1 100%; text-align: left; }
   /* Peluang order: SKU kosong di toko yang bisa dikejar (ada stock di DT) */
   .opp-item { border-top: 1px solid var(--border); }
   .opp-item summary { list-style: none; cursor: pointer; padding: 12px 0; display: grid; gap: 4px; }
@@ -128,6 +132,8 @@
       <div class="chip-row" id="flagChips"></div>
       <span class="filter-label">Bisnis unit</span>
       <div class="chip-row" id="buChips"></div>
+      <span class="filter-label">Category</span>
+      <div class="chip-row" id="categoryChips"></div>
       <label class="filter-label" for="storeQuery">Toko</label>
       <input id="storeQuery" type="text" placeholder="Cari nama toko">
       <details id="storePicker" class="store-picker">
@@ -161,12 +167,11 @@
       <div id="flagAvailability"></div>
     </div>
 
-    <div class="card" id="opportunityCard">
-      <p class="section-title" style="margin:0 0 4px;" id="oppTitle">Peluang order</p>
-      <p class="upload-status" id="oppSummary" style="margin:0 0 12px;"></p>
+    <details class="card filter-box" id="opportunityCard">
+      <summary><span class="filter-t" id="oppTitle">Peluang order</span><span id="oppSummary" class="filter-info"></span></summary>
       <div id="oppList"></div>
       <button type="button" id="oppMore" style="display:none; width:100%; margin-top:8px;"></button>
-    </div>
+    </details>
 
     <div class="card-row-desktop">
     <div class="card">
@@ -202,6 +207,14 @@
       </div>
     </div>
 
+    <div class="card" id="priceExportCard">
+      <div class="table-head">
+        <p class="section-title" style="margin:0;">Harga &amp; kompetitor</p>
+        <button type="button" id="exportPriceBtn">Export bulan ini</button>
+      </div>
+      <p class="upload-status" style="margin:8px 0 0;">Data Survei Harga (harga toko vs kompetitor) yang sudah diisi, untuk bulan yang dipilih di atas dan sesuai filter (Channel/Area/Flag/Bisnis unit/Category/Toko).</p>
+    </div>
+
     <p class="upload-status" id="listVersionInfo" style="margin:0 0 12px;"></p>
 
   </div>
@@ -229,7 +242,7 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="js/status-banner.js?v=3" data-endpoint="https://script.google.com/macros/s/AKfycbzu8lO0vIulHD3ihJv4k7jAPT1WiCblCx7Su3eV93ymMd_awmDXUu3sa32aDXT3mssdiA/exec" data-fallback="status.json"></script>
-<script type="module" src="js/dashboard.js?v=51"></script>
+<script type="module" src="js/dashboard.js?v=52"></script>
 <script type="module" src="js/bottom-nav.js?v=3"></script>
 </body>
 </html>
