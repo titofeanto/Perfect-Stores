@@ -1,6 +1,6 @@
 import { db, doc, getDoc, setDoc, serverTimestamp, authReady } from './firebase-init.js';
 import { setupStoreGate } from './store-gate.js?v=3';
-import { pickAccount, storeIsAllowed, getCurrentMapping, switchAccount } from './store-filter.js?v=2';
+import { pickAccount, storeIsAllowed, getCurrentMapping, switchAccount } from './store-filter.js?v=3';
 import { loadStores, loadSkuList, groupStoresByArea, loadVersionsMeta, loadVersion, resolveListVersion, skuListForStore } from './store-data.js?v=2';
 import { getWeeksForMonth, findWeekContaining, fmtShort, MONTHS_ID, addDays, isoDate } from './weeks.js';
 import { loadDistributorStock, parseDistributorWorkbook, saveDistributorStock, formatReportDate, stockKeyOf, stockKey, distCodeOf, distNameOf, sameDistributor } from './stock-upload.js?v=4';

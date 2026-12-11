@@ -1,5 +1,5 @@
 import { db, collection, query, where, getDocs, authReady } from './firebase-init.js';
-import { pickAccount, storeIsAllowed, switchAccount } from './store-filter.js?v=2';
+import { pickAccount, storeIsAllowed, switchAccount } from './store-filter.js?v=3';
 import { loadStores, loadSkuList, groupStoresByArea } from './store-data.js?v=2';
 import { MONTHS_ID } from './weeks.js';
 import { loadCompetitors, addCompetitor, updateCompetitor, loadPriceEntry, savePriceField, saveBulkPriceEntries, loadPromoSku, savePromoSku } from './harga-data.js';
