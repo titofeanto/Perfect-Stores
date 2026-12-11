@@ -619,7 +619,19 @@ function renderOpportunities(rows) {
   }
 }
 
+let recapSort = null; // { key, dir } dari ketukan judul kolom; null = urutan bawaan
+let recapLast = null;
+const RECAP_KEY = {
+  name: r => String(r.store.name || '').toLowerCase(),
+  area: r => String(r.store.area || '').toLowerCase(),
+  status: r => ({ submitted: 0, progress: 1, notstarted: 2 })[r.status],
+  pct: r => r.summary.pct,
+  osa: r => r.summary.osaPct,
+  tidakAda: r => r.summary.tidakAda,
+};
+
 function renderTable(rows, week) {
+  recapLast = { rows, week };
   // Toko yang sudah diisi ditampilkan lebih dulu (kebalikan dari sebelumnya), lalu
   // di dalam grup yang sama, yang paling lengkap duluan.
   const statusPriority = { submitted: 0, progress: 1, notstarted: 2 };
@@ -627,6 +639,14 @@ function renderTable(rows, week) {
     const sp = statusPriority[a.status] - statusPriority[b.status];
     if (sp !== 0) return sp;
     return b.summary.pct - a.summary.pct;
+  });
+  if (recapSort) {
+    const f = RECAP_KEY[recapSort.key], d = recapSort.dir === 'desc' ? -1 : 1;
+    sorted.sort((a, b) => { const x = f(a), y = f(b); return d * (typeof x === 'string' ? x.localeCompare(y, 'id') : x - y); });
+  }
+  document.querySelectorAll('table.recap-table th[aria-sort]').forEach(th => {
+    const b = th.querySelector('[data-sort]');
+    th.setAttribute('aria-sort', recapSort && b && b.dataset.sort === recapSort.key ? (recapSort.dir === 'desc' ? 'descending' : 'ascending') : 'none');
   });
 
   const progress = rows.filter(r => r.status === 'progress').length;
@@ -897,3 +917,12 @@ function openOosModal(storeId, week) {
 }
 
 init();
+
+// Ketuk judul kolom: naik, turun, lalu kembali ke urutan bawaan.
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('button[data-sort]');
+  if (!b || !recapLast) return;
+  const key = b.dataset.sort;
+  recapSort = !recapSort || recapSort.key !== key ? { key, dir: 'asc' } : recapSort.dir === 'asc' ? { key, dir: 'desc' } : null;
+  renderTable(recapLast.rows, recapLast.week);
+});

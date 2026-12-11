@@ -40,6 +40,18 @@
     table.recap-table td[data-label]::before { content: attr(data-label); display: block; font-size: 12px; color: var(--text-secondary); }
     .pct-bar-track { display: none; }
   }
+  /* Judul kolom bisa diketuk untuk mengurutkan: ikon naik/turun SVG, satu gaya di semua tabel */
+  table.recap-table th .th-b { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; min-height: 28px; white-space: nowrap; }
+  table.recap-table th .th-a { display: inline-block; width: 12px; height: 12px; flex: none; background: currentColor; opacity: .4;
+    -webkit-mask: var(--srt-both) center/12px 12px no-repeat; mask: var(--srt-both) center/12px 12px no-repeat; }
+  table.recap-table th[aria-sort=ascending] .th-a { opacity: 1; color: var(--accent); -webkit-mask-image: var(--srt-up); mask-image: var(--srt-up); }
+  table.recap-table th[aria-sort=descending] .th-a { opacity: 1; color: var(--accent); -webkit-mask-image: var(--srt-down); mask-image: var(--srt-down); }
+  table.recap-table th .th-b:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  :root {
+    --srt-both: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5L6 1.5l3 3M3 7.5l3 3 3-3'/%3E%3C/svg%3E");
+    --srt-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7.5l3-3 3 3'/%3E%3C/svg%3E");
+    --srt-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5l3 3 3-3'/%3E%3C/svg%3E");
+  }
   .status-pill { font-size: 12px; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
   .oos-content .status-pill { white-space: normal; display: inline-block; }
   .status-pill.submitted { background: var(--success-bg); color: var(--success); }
@@ -231,12 +243,12 @@
         <table class="recap-table">
           <thead>
             <tr>
-              <th>Toko</th>
-              <th>Area</th>
-              <th>Status</th>
-              <th>Lengkap</th>
-              <th>OSA</th>
-              <th>Tidak ada</th>
+              <th aria-sort="none"><button type="button" class="th-b" data-sort="name">Toko<span class="th-a" aria-hidden="true"></span></button></th>
+              <th aria-sort="none"><button type="button" class="th-b" data-sort="area">Area<span class="th-a" aria-hidden="true"></span></button></th>
+              <th aria-sort="none"><button type="button" class="th-b" data-sort="status">Status<span class="th-a" aria-hidden="true"></span></button></th>
+              <th aria-sort="none"><button type="button" class="th-b" data-sort="pct">Lengkap<span class="th-a" aria-hidden="true"></span></button></th>
+              <th aria-sort="none"><button type="button" class="th-b" data-sort="osa">OSA<span class="th-a" aria-hidden="true"></span></button></th>
+              <th aria-sort="none"><button type="button" class="th-b" data-sort="tidakAda">Tidak ada<span class="th-a" aria-hidden="true"></span></button></th>
               <th></th>
             </tr>
           </thead>
@@ -272,7 +284,7 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="js/status-banner.js?v=3" data-endpoint="https://script.google.com/macros/s/AKfycbzu8lO0vIulHD3ihJv4k7jAPT1WiCblCx7Su3eV93ymMd_awmDXUu3sa32aDXT3mssdiA/exec" data-fallback="status.json"></script>
-<script type="module" src="js/dashboard.js?v=54"></script>
+<script type="module" src="js/dashboard.js?v=55"></script>
 <script type="module" src="js/bottom-nav.js?v=3"></script>
 </body>
 </html>
