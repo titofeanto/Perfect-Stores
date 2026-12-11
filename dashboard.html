@@ -51,7 +51,19 @@
   a.open-link, .export-store-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--accent); text-decoration: none; font: 500 13px var(--font); cursor: pointer; }
   a.open-link { padding-left: 0; }
   a.open-link:hover, .export-store-link:hover { text-decoration: underline; }
-  .oos-link { color: var(--danger); background: var(--danger-bg); border: 0; border-radius: 8px; min-width: 44px; min-height: 44px; padding: 0 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .oos-link { color: var(--danger); background: var(--danger-bg); border: 0; border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent); border-radius: 10px; min-width: 44px; min-height: 44px; padding: 4px 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+    display: inline-flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; transition: transform .1s ease; }
+  .oos-link:active { transform: scale(.95); }
+  .oos-n { font-size: 16px; font-weight: 700; }
+  .oos-cta { font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .oos-cta::after { content: " \203A"; }
+  .table-tools { display: flex; align-items: flex-end; gap: 12px; }
+  .table-sort { flex: 1; min-width: 0; }
+  .table-sort .field-label { margin-top: 0; }
+  #exportAllBtn { flex: none; min-height: 46px; }
+  .table-hint { display: flex; align-items: center; gap: 10px; margin: 12px 0 4px; padding: 10px 12px; border-radius: var(--radius); background: var(--danger-bg); font-size: 12px; line-height: 1.4; color: var(--text-secondary); }
+  .table-hint .oos-sample { flex: none; cursor: default; min-height: 40px; background: var(--surface-solid); }
+  .table-hint .oos-sample:active { transform: none; }
   .sum-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--border); font-size: 13px; font-variant-numeric: tabular-nums; }
   .sum-row:first-child { border-top: 0; }
   .sum-row span:last-child { color: var(--text-secondary); text-align: right; }
@@ -223,10 +235,22 @@
 
     <details class="card filter-box collapse-card" id="tableCard">
       <summary><span class="filter-t">Semua toko</span><span id="tableInfo" class="filter-info"></span></summary>
-      <div class="table-head">
-        <p class="upload-status" style="margin:0;">Rekap stock mingguan per toko.</p>
+      <div class="table-tools">
+        <div class="table-sort">
+          <label class="field-label" for="tableSort">Urutkan</label>
+          <select id="tableSort">
+            <option value="status">Status kirim</option>
+            <option value="oos">Tidak ada terbanyak</option>
+            <option value="osa-asc">OSA terendah</option>
+            <option value="osa-desc">OSA tertinggi</option>
+            <option value="lengkap-asc">Lengkap terendah</option>
+            <option value="name">Nama A-Z</option>
+            <option value="area">Area A-Z</option>
+          </select>
+        </div>
         <button id="exportAllBtn">Export bulan ini</button>
       </div>
+      <p class="table-hint"><span class="oos-link oos-sample" aria-hidden="true"><span class="oos-n">12</span><span class="oos-cta">Lihat SKU</span></span> Tap kotak merah untuk lihat SKU yang tidak ada di toko, lalu kirim ke tim (gambar WhatsApp / Excel push order).</p>
       <div class="table-wrap">
         <table class="recap-table">
           <thead>
@@ -243,6 +267,7 @@
           <tbody id="recapTableBody"></tbody>
         </table>
       </div>
+      <button type="button" id="tableMore" style="display:none; width:100%; margin-top:12px;"></button>
     </details>
 
     <p class="upload-status" id="listVersionInfo" style="margin:0 0 12px;"></p>
@@ -272,7 +297,7 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="js/status-banner.js?v=3" data-endpoint="https://script.google.com/macros/s/AKfycbzu8lO0vIulHD3ihJv4k7jAPT1WiCblCx7Su3eV93ymMd_awmDXUu3sa32aDXT3mssdiA/exec" data-fallback="status.json"></script>
-<script type="module" src="js/dashboard.js?v=54"></script>
+<script type="module" src="js/dashboard.js?v=55"></script>
 <script type="module" src="js/bottom-nav.js?v=3"></script>
 </body>
 </html>

@@ -76,6 +76,7 @@ async function init() {
   el('weekSel').addEventListener('change', loadAndRender);
   wireOosModal();
   el('exportAllBtn').addEventListener('click', exportAllStores);
+  initTableControls();
   el('exportPriceBtn').addEventListener('click', exportPriceData);
 
   await loadAndRender();
@@ -619,27 +620,60 @@ function renderOpportunities(rows) {
   }
 }
 
-function renderTable(rows, week) {
-  // Toko yang sudah diisi ditampilkan lebih dulu (kebalikan dari sebelumnya), lalu
-  // di dalam grup yang sama, yang paling lengkap duluan.
-  const statusPriority = { submitted: 0, progress: 1, notstarted: 2 };
-  const sorted = [...rows].sort((a, b) => {
-    const sp = statusPriority[a.status] - statusPriority[b.status];
-    if (sp !== 0) return sp;
-    return b.summary.pct - a.summary.pct;
+const TABLE_LIMIT = 20;
+let tableShowAll = false;
+const STATUS_PRIORITY = { submitted: 0, progress: 1, notstarted: 2 };
+const byName = (a, b) => a.store.name.localeCompare(b.store.name);
+const ROW_SORTS = {
+  status: (a, b) => STATUS_PRIORITY[a.status] - STATUS_PRIORITY[b.status] || b.summary.pct - a.summary.pct || byName(a, b),
+  oos: (a, b) => b.summary.tidakAda - a.summary.tidakAda || byName(a, b),
+  'osa-asc': (a, b) => a.summary.osaPct - b.summary.osaPct || byName(a, b),
+  'osa-desc': (a, b) => b.summary.osaPct - a.summary.osaPct || byName(a, b),
+  'lengkap-asc': (a, b) => a.summary.pct - b.summary.pct || byName(a, b),
+  name: byName,
+  area: (a, b) => a.store.area.localeCompare(b.store.area) || byName(a, b)
+};
+
+function sortRows(rows, key) {
+  return [...rows].sort(ROW_SORTS[key] || ROW_SORTS.status);
+}
+
+function initTableControls() {
+  const sel = el('tableSort');
+  try {
+    const saved = localStorage.getItem('dashTableSort');
+    if (saved && ROW_SORTS[saved]) sel.value = saved;
+  } catch (e) { /* storage tidak tersedia */ }
+  sel.addEventListener('change', () => {
+    try { localStorage.setItem('dashTableSort', sel.value); } catch (e) { /* abaikan */ }
+    renderDashboard();
   });
+  el('tableMore').addEventListener('click', () => { tableShowAll = !tableShowAll; renderDashboard(); });
+}
+
+function renderTable(rows, week) {
+  const sorted = sortRows(rows, el('tableSort').value);
 
   const progress = rows.filter(r => r.status === 'progress').length;
   el('tableInfo').textContent = `${rows.length} toko · ${submittedCount(rows)} sudah kirim · ${progress} sedang diisi · ${rows.length - submittedCount(rows) - progress} belum mulai`;
+  const more = el('tableMore');
   if (!sorted.length) {
     el('recapTableBody').innerHTML = '<tr><td colspan="7" style="white-space:normal;">Tidak ada toko yang cocok dengan filter</td></tr>';
+    more.style.display = 'none';
     return;
   }
+  if (sorted.length > TABLE_LIMIT) {
+    more.style.display = 'block';
+    more.textContent = tableShowAll ? `Tampilkan ${TABLE_LIMIT} teratas saja` : `Tampilkan semua ${sorted.length} toko`;
+  } else {
+    more.style.display = 'none';
+  }
+  const shown = tableShowAll ? sorted : sorted.slice(0, TABLE_LIMIT);
 
-  el('recapTableBody').innerHTML = sorted.map(r => {
+  el('recapTableBody').innerHTML = shown.map(r => {
     const link = `index.html?store=${encodeURIComponent(r.store.id)}&period=${encodeURIComponent(week.periodKey)}`;
     const tidakAdaCell = r.summary.tidakAda > 0
-      ? `<button type="button" class="oos-link" data-store-id="${r.store.id}">${r.summary.tidakAda}</button>`
+      ? `<button type="button" class="oos-link" data-store-id="${r.store.id}" aria-label="Lihat ${r.summary.tidakAda} SKU tidak ada di ${esc(r.store.name)}"><span class="oos-n">${r.summary.tidakAda}</span><span class="oos-cta">Lihat SKU</span></button>`
       : r.summary.tidakAda;
     return `
       <tr>
