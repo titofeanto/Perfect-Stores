@@ -70,10 +70,21 @@
   .filter-box:not([open]) { margin-bottom: -8px; }
   .filter-box .chip-row { margin-bottom: 0; }
   #filterReset { margin-top: 12px; }
-  #opportunityCard.filter-box { margin-top: 0; border-top: none; }
-  #opportunityCard.filter-box:not([open]) { margin-bottom: 0; }
-  #opportunityCard > summary { font-size: 15px; }
-  #oppSummary { flex: 1 1 100%; text-align: left; }
+  /* Kartu yang bisa dilipat: judul + ringkasan selalu tampil, detail dibuka manual */
+  .collapse-card.filter-box { margin: 0 0 12px; border-top: 1px solid var(--glass-edge); }
+  .collapse-card > summary { font-size: 15px; color: var(--text); }
+  .collapse-card > summary .filter-t::after { color: var(--accent); }
+  .collapse-card[open] > summary { margin-bottom: 8px; }
+  .collapse-card .filter-info { flex: 1 1 100%; text-align: left; }
+  @media (min-width: 700px) { .card-row-desktop > .collapse-card.filter-box { margin-bottom: 0; } }
+  .sub-list { border-top: 1px solid var(--border); margin-top: 8px; }
+  .sub-list > summary { list-style: none; cursor: pointer; padding: 12px 0; font-size: 14px; font-weight: 600; display: flex; justify-content: space-between; gap: 8px; }
+  .sub-list > summary::-webkit-details-marker { display: none; }
+  .sub-list > summary .opp-caret { padding-top: 0; }
+  .sub-list[open] > summary .opp-caret { transform: rotate(90deg); }
+  .sub-list .sum-row span:last-child { text-align: right; }
+  .price-none { color: var(--danger); font-weight: 600; }
+  .price-done { color: var(--success); font-weight: 600; }
   /* Peluang order: SKU kosong di toko yang bisa dikejar (ada stock di DT) */
   .opp-item { border-top: 1px solid var(--border); }
   .opp-item summary { list-style: none; cursor: pointer; padding: 12px 0; display: grid; gap: 4px; }
@@ -158,35 +169,49 @@
       <div class="metric-card"><div class="label">Rata-rata kelengkapan</div><div class="value" id="mAvgPct">-</div></div>
     </div>
 
-    <div class="card" id="osaCard">
-      <p class="section-title" style="margin:0;">On Shelf Availability (OSA)</p>
+    <details class="card filter-box collapse-card" id="osaCard">
+      <summary><span class="filter-t">On Shelf Availability (OSA)</span><span id="osaInfo" class="filter-info"></span></summary>
       <div class="osa-head"><span class="osa-num" id="mOsa">-</span><span class="osa-detail" id="mOsaDetail"></span></div>
       <div class="shelf big" aria-hidden="true"><i id="mOsaBar" style="width:0%"></i></div>
       <p class="upload-status">SKU yang ada di toko (stock &gt; 0) dibagi total SKU wajib.</p>
       <p class="section-title" style="margin:16px 0 8px;">Per flag</p>
       <div id="flagAvailability"></div>
-    </div>
+    </details>
 
-    <details class="card filter-box" id="opportunityCard">
+    <details class="card filter-box collapse-card" id="priceCard">
+      <summary><span class="filter-t">Input Survei Harga</span><span id="priceInfo" class="filter-info"></span></summary>
+      <div class="osa-head"><span class="osa-num" id="pricePct">-</span><span class="osa-detail" id="priceDetail"></span></div>
+      <div class="shelf big" aria-hidden="true"><i id="priceBar" style="width:0%"></i></div>
+      <p class="upload-status">Toko dihitung sudah input bila minimal 1 harga produk Unilever sudah diisi di Survei Harga bulan ini (sesuai filter).</p>
+      <div id="priceProgress"></div>
+      <div class="table-head" style="margin:16px 0 0;">
+        <p class="section-title" style="margin:0;">Data harga &amp; kompetitor</p>
+        <button type="button" id="exportPriceBtn">Export bulan ini</button>
+      </div>
+      <p class="upload-status" style="margin:4px 0 0;">Harga toko vs kompetitor untuk bulan yang dipilih, sesuai filter (Channel/Area/Flag/Bisnis unit/Category/Toko).</p>
+    </details>
+
+    <details class="card filter-box collapse-card" id="opportunityCard">
       <summary><span class="filter-t" id="oppTitle">Peluang order</span><span id="oppSummary" class="filter-info"></span></summary>
       <div id="oppList"></div>
       <button type="button" id="oppMore" style="display:none; width:100%; margin-top:8px;"></button>
     </details>
 
     <div class="card-row-desktop">
-    <div class="card">
-      <p class="section-title" style="margin:0 0 8px;">Per area</p>
+    <details class="card filter-box collapse-card">
+      <summary><span class="filter-t">Per area</span><span id="areaInfo" class="filter-info"></span></summary>
       <div id="areaSummary"></div>
-    </div>
-    <div class="card">
-      <p class="section-title" style="margin:0 0 8px;">Per channel</p>
+    </details>
+    <details class="card filter-box collapse-card">
+      <summary><span class="filter-t">Per channel</span><span id="channelInfo" class="filter-info"></span></summary>
       <div id="channelSummary"></div>
-    </div>
+    </details>
     </div>
 
-    <div class="card">
+    <details class="card filter-box collapse-card" id="tableCard">
+      <summary><span class="filter-t">Semua toko</span><span id="tableInfo" class="filter-info"></span></summary>
       <div class="table-head">
-        <p class="section-title" style="margin:0;">Semua toko</p>
+        <p class="upload-status" style="margin:0;">Rekap stock mingguan per toko.</p>
         <button id="exportAllBtn">Export bulan ini</button>
       </div>
       <div class="table-wrap">
@@ -205,15 +230,7 @@
           <tbody id="recapTableBody"></tbody>
         </table>
       </div>
-    </div>
-
-    <div class="card" id="priceExportCard">
-      <div class="table-head">
-        <p class="section-title" style="margin:0;">Harga &amp; kompetitor</p>
-        <button type="button" id="exportPriceBtn">Export bulan ini</button>
-      </div>
-      <p class="upload-status" style="margin:8px 0 0;">Data Survei Harga (harga toko vs kompetitor) yang sudah diisi, untuk bulan yang dipilih di atas dan sesuai filter (Channel/Area/Flag/Bisnis unit/Category/Toko).</p>
-    </div>
+    </details>
 
     <p class="upload-status" id="listVersionInfo" style="margin:0 0 12px;"></p>
 
@@ -242,7 +259,7 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="js/status-banner.js?v=3" data-endpoint="https://script.google.com/macros/s/AKfycbzu8lO0vIulHD3ihJv4k7jAPT1WiCblCx7Su3eV93ymMd_awmDXUu3sa32aDXT3mssdiA/exec" data-fallback="status.json"></script>
-<script type="module" src="js/dashboard.js?v=52"></script>
+<script type="module" src="js/dashboard.js?v=53"></script>
 <script type="module" src="js/bottom-nav.js?v=3"></script>
 </body>
 </html>

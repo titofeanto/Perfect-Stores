@@ -40,6 +40,7 @@ let selectedFlags = new Set();
 let oppShowAll = false;
 let selectedStoreIds = new Set();
 let storeQuery = '';
+let priceMonth = { key: null, byStore: null }; // priceEntries bulan terpilih: storeId -> {items, updatedAt}
 let competitorsPromise = null; // barcode -> {competitorId: {brand, productName, packSize}}, dari Survei Harga (dimuat sekali, saat dibutuhkan)
 function getCompetitors() {
   if (!competitorsPromise) competitorsPromise = loadCompetitors();
@@ -146,6 +147,12 @@ async function loadAndRender() {
     return;
   }
   entriesByStore = fetched;
+  try {
+    await loadPriceMonth(monthlyPeriodKey(), true);
+  } catch (err) {
+    console.error('Gagal memuat data Survei Harga:', err);
+    priceMonth = { key: null, byStore: null };
+  }
 
   renderDashboard();
 
@@ -166,8 +173,7 @@ function renderDashboard() {
     const entry = entriesByStore[store.id] || null;
     if (!weekStoreIds.has(store.id) && !entry) continue;
     const listVersion = resolveListVersion(versionsMeta, entry, week.periodKey);
-    const skuList = skuListFor(store, listVersion).filter(sku =>
-      selectedBus.has(sku.bu || NO_BU) && selectedFlags.has(sku.flag || 'COTC') && selectedCategories.has(sku.category || NO_CATEGORY));
+    const skuList = skuListFor(store, listVersion).filter(skuPassesFilter);
     if (!skuList.length) continue;
     const summary = summarizeEntry(entry ? entry.items : null, skuList);
     const oosDetail = buildOosDetail(entry ? entry.items : null, skuList, distStockByArea[stockKeyOf(store)] || {});
@@ -184,8 +190,107 @@ function renderDashboard() {
   renderChannelSummary(rows);
   renderFlagAvailability(rows);
   renderOpportunities(rows);
+  renderPriceProgress(rows);
   renderTable(rows, week);
   renderFilterInfo(rows.length);
+}
+
+function skuPassesFilter(sku) {
+  return selectedBus.has(sku.bu || NO_BU) && selectedFlags.has(sku.flag || 'COTC') && selectedCategories.has(sku.category || NO_CATEGORY);
+}
+
+// Produk di luar SKU wajib (SKU Promo / tambahan manual) tidak punya flag/BU/category:
+// hanya ikut dihitung bila filter SKU sedang tidak dipersempit.
+function skuFilterNarrowed() {
+  return selectedBus.size < allBus.length || selectedFlags.size < allFlags.length || selectedCategories.size < allCategories.length;
+}
+
+const priceFilled = v => v !== undefined && v !== null && v !== '';
+
+async function loadPriceMonth(periodKey, refresh) {
+  if (!refresh && priceMonth.key === periodKey && priceMonth.byStore) return priceMonth.byStore;
+  const q = query(collection(db, 'priceEntries'), where('periodKey', '==', periodKey));
+  const snap = await getDocs(q);
+  const byStore = {};
+  snap.forEach(d => {
+    const data = d.data();
+    if (data.storeId) byStore[data.storeId] = { items: data.items || {}, updatedAt: data.updatedAt || null };
+  });
+  priceMonth = { key: periodKey, byStore };
+  return byStore;
+}
+
+// Jumlah harga yang sudah diisi 1 toko, hanya untuk produk yang lolos filter SKU.
+function countStorePrices(items, skuByBarcode) {
+  const narrowed = skuFilterNarrowed();
+  let unilever = 0, competitor = 0;
+  for (const [key, it] of Object.entries(items || {})) {
+    const sku = skuByBarcode[key];
+    if (sku ? !skuPassesFilter(sku) : narrowed) continue;
+    if (priceFilled(it.unileverPrice)) unilever++;
+    competitor += Object.values(it.competitorPrices || {}).filter(priceFilled).length;
+  }
+  return { unilever, competitor };
+}
+
+function fmtDate(ts) {
+  const d = ts && ts.toDate ? ts.toDate() : null;
+  return d ? d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) : '';
+}
+
+function renderPriceProgress(rows) {
+  const box = el('priceProgress');
+  if (!priceMonth.byStore) {
+    el('priceInfo').textContent = 'Gagal memuat data Survei Harga';
+    el('pricePct').textContent = '-';
+    el('priceDetail').textContent = '';
+    el('priceBar').style.width = '0%';
+    box.innerHTML = '';
+    return;
+  }
+  const stats = rows.map(r => {
+    const pe = priceMonth.byStore[r.store.id];
+    const skuByBarcode = Object.fromEntries(skuListFor(r.store, r.listVersion).map(s => [s.barcode, s]));
+    const c = countStorePrices(pe && pe.items, skuByBarcode);
+    return { store: r.store, ...c, done: c.unilever > 0, updatedAt: pe && pe.updatedAt };
+  });
+  const total = stats.length;
+  const done = stats.filter(s => s.done);
+  const pct = total ? Math.round((done.length / total) * 100) : 0;
+  const sumU = stats.reduce((s, x) => s + x.unilever, 0);
+  const sumK = stats.reduce((s, x) => s + x.competitor, 0);
+
+  el('priceInfo').textContent = total
+    ? `${done.length}/${total} toko sudah input · ${pct}% · ${total - done.length} belum`
+    : 'Tidak ada toko untuk filter ini.';
+  el('pricePct').textContent = pct + '%';
+  el('priceDetail').textContent = `${done.length}/${total} toko · ${sumU} harga Unilever · ${sumK} harga kompetitor`;
+  el('priceBar').style.width = pct + '%';
+
+  const areas = [...new Set(stats.map(s => s.store.area))].sort();
+  const areaHtml = areas.map(area => {
+    const a = stats.filter(s => s.store.area === area);
+    const d = a.filter(s => s.done).length;
+    const p = Math.round((d / a.length) * 100);
+    return `<div class="sum-row"><span>${esc(area)} (${a.length} toko)</span><span>${d}/${a.length} sudah input · ${p}%</span></div>`;
+  }).join('');
+
+  const notDone = stats.filter(s => !s.done)
+    .sort((a, b) => a.store.area.localeCompare(b.store.area) || a.store.name.localeCompare(b.store.name));
+  const notDoneHtml = notDone.map(s => `<div class="sum-row"><span>${esc(s.store.name)}</span><span class="price-none">${esc(s.store.area)}${s.competitor ? ` · ${s.competitor} harga kompetitor saja` : ''}</span></div>`).join('');
+
+  const doneSorted = [...done].sort((a, b) => b.unilever - a.unilever || a.store.name.localeCompare(b.store.name));
+  const doneHtml = doneSorted.map(s => {
+    const when = fmtDate(s.updatedAt);
+    return `<div class="sum-row"><span>${esc(s.store.name)}<br><small style="color:var(--text-secondary);">${esc(s.store.area)}${when ? ` · update ${esc(when)}` : ''}</small></span><span class="price-done">${s.unilever} Unilever · ${s.competitor} kompetitor</span></div>`;
+  }).join('');
+
+  const caret = '<span class="opp-caret">&#9656;</span>';
+  box.innerHTML = total ? `
+    <details class="sub-list"><summary><span>Per area</span>${caret}</summary>${areaHtml}</details>
+    <details class="sub-list"><summary><span>Belum input harga (${notDone.length} toko)</span>${caret}</summary>${notDoneHtml || '<p class="upload-status">Semua toko sudah input.</p>'}</details>
+    <details class="sub-list"><summary><span>Sudah input harga (${done.length} toko)</span>${caret}</summary>${doneHtml || '<p class="upload-status">Belum ada toko yang input harga bulan ini.</p>'}</details>`
+    : '';
 }
 
 // Versi daftar toko/SKU yang dipakai rekap minggu ini (toko yang datanya sudah terisi bisa masih memakai versi lama).
@@ -370,10 +475,12 @@ function renderMetrics(rows) {
   const osaBar = el('mOsaBar'); // belum ada di HTML versi lama yang masih tersimpan di cache
   if (osaBar) osaBar.style.width = osaPct + '%';
   el('mOsaDetail').textContent = `${totalAda}/${totalSku} SKU-toko tersedia`;
+  el('osaInfo').textContent = `${osaPct}% · ${totalAda}/${totalSku} SKU-toko tersedia`;
 }
 
 function renderAreaSummary(rows) {
   const areas = [...new Set(rows.map(r => r.store.area))].sort();
+  el('areaInfo').textContent = `${areas.length} area · ${submittedCount(rows)}/${rows.length} toko kirim`;
   el('areaSummary').innerHTML = areas.map(area => {
     const areaRows = rows.filter(r => r.store.area === area);
     const submitted = areaRows.filter(r => r.status === 'submitted').length;
@@ -387,6 +494,7 @@ function renderAreaSummary(rows) {
 
 function renderChannelSummary(rows) {
   const slugs = allChannels.filter(slug => rows.some(r => r.store.scopeSlug === slug));
+  el('channelInfo').textContent = `${slugs.length} channel · ${submittedCount(rows)}/${rows.length} toko kirim`;
   el('channelSummary').innerHTML = slugs.length ? slugs.map(slug => {
     const chRows = rows.filter(r => r.store.scopeSlug === slug);
     const submitted = chRows.filter(r => r.status === 'submitted').length;
@@ -396,6 +504,10 @@ function renderChannelSummary(rows) {
       <span>${submitted}/${chRows.length} kirim &middot; rata-rata ${avgPct}%</span>
     </div>`;
   }).join('') : '<p class="upload-status" style="margin:4px 0;">Tidak ada data.</p>';
+}
+
+function submittedCount(rows) {
+  return rows.filter(r => r.status === 'submitted').length;
 }
 
 function statusPillHtml(status) {
@@ -514,6 +626,8 @@ function renderTable(rows, week) {
     return b.summary.pct - a.summary.pct;
   });
 
+  const progress = rows.filter(r => r.status === 'progress').length;
+  el('tableInfo').textContent = `${rows.length} toko · ${submittedCount(rows)} sudah kirim · ${progress} sedang diisi · ${rows.length - submittedCount(rows) - progress} belum mulai`;
   if (!sorted.length) {
     el('recapTableBody').innerHTML = '<tr><td colspan="7" style="white-space:normal;">Tidak ada toko yang cocok dengan filter</td></tr>';
     return;
@@ -736,26 +850,20 @@ async function exportPriceData() {
   try {
     const periodKey = monthlyPeriodKey();
     const allCompetitors = await getCompetitors();
-    const activeIds = new Set(activeStores().map(s => s.id));
-    const q = query(collection(db, 'priceEntries'), where('periodKey', '==', periodKey));
-    const snap = await getDocs(q);
+    const byStore = await loadPriceMonth(periodKey);
+    const narrowed = skuFilterNarrowed();
+    const versionId = versionIdForPeriod(versionsMeta, `${periodKey}-01`);
     const rows = [];
-    snap.forEach(d => {
-      const data = d.data();
-      const store = stores.find(s => s.id === data.storeId);
-      if (!store || !activeIds.has(store.id)) return;
-      const versionId = versionIdForPeriod(versionsMeta, `${periodKey}-01`);
-      const skuList = skuListFor(store, versionId);
-      const lookup = Object.fromEntries(skuList.map(s => [s.barcode, s]));
-      const items = data.items || {};
-      for (const [key, it] of Object.entries(items)) {
+    for (const store of activeStores()) {
+      const pe = byStore[store.id];
+      if (!pe) continue;
+      const lookup = Object.fromEntries(skuListFor(store, versionId).map(s => [s.barcode, s]));
+      for (const [key, it] of Object.entries(pe.items)) {
         const sku = lookup[key];
         if (sku) {
-          const lolos = selectedBus.has(sku.bu || NO_BU) && selectedFlags.has(sku.flag || 'COTC') && selectedCategories.has(sku.category || NO_CATEGORY);
-          if (!lolos) continue;
-          appendPriceRows(rows, store, periodKey, key, it, sku, allCompetitors);
-        } else {
-          // Produk ad-hoc (ditambah manual di luar SKU wajib) -- selalu diikutkan, tidak ikut filter SKU.
+          if (skuPassesFilter(sku)) appendPriceRows(rows, store, periodKey, key, it, sku, allCompetitors);
+        } else if (!narrowed) {
+          // SKU Promo / produk tambahan manual: tidak punya flag/BU/category.
           const adhoc = {
             barcode: key.startsWith('PC-') ? null : key,
             pcode: key.startsWith('PC-') ? key.slice(3) : null,
@@ -764,7 +872,7 @@ async function exportPriceData() {
           appendPriceRows(rows, store, periodKey, key, it, adhoc, allCompetitors);
         }
       }
-    });
+    }
     if (!rows.length) {
       alert('Belum ada data harga & kompetitor untuk bulan ini sesuai filter yang dipilih.');
       return;
