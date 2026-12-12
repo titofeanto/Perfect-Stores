@@ -110,16 +110,22 @@ function populateMonthSelect() {
     return { y: yy, m: mm };
   });
   el('monthSel').innerHTML = options
-    .map(o => `<option value="${o.y}-${o.m}">${MONTHS_ID[o.m]} ${o.y}</option>`)
+    .map(o => `<option value="${o.y}-${o.m}">${MONTHS_ID[o.m].slice(0, 3)} ${o.y}</option>`)
     .join('');
   el('monthSel').value = `${y}-${m}`;
+}
+
+// Label ringkas supaya utuh di select HP: "Mgg 2 · 7–13 Des" atau "Mgg 5 · 28 Nov–4 Des".
+function weekOptionLabel(w) {
+  const sameMonth = w.start.getMonth() === w.end.getMonth();
+  return `${w.label.replace('Minggu', 'Mgg')} · ${sameMonth ? w.start.getDate() : fmtShort(w.start)}–${fmtShort(w.end)}`;
 }
 
 function populateWeekSelect() {
   const [y, m] = el('monthSel').value.split('-').map(Number);
   currentWeeks = getWeeksForMonth(y, m);
   el('weekSel').innerHTML = currentWeeks
-    .map((w, i) => `<option value="${i}">${w.label} (${fmtShort(w.start)} - ${fmtShort(w.end)})</option>`)
+    .map((w, i) => `<option value="${i}">${weekOptionLabel(w)}</option>`)
     .join('');
   let idx = findWeekContaining(currentWeeks, TODAY);
   if (idx === -1) idx = 0;
@@ -305,6 +311,7 @@ function renderListVersionInfo(rows) {
     const upd = v.updatedAt ? `, diperbarui ${formatReportDate(v.updatedAt)}` : '';
     return `${n} toko: ${esc(v.label)} (${since}${upd})`;
   });
+  el('listVersionSummary').textContent = `Versi daftar SKU & toko · ${parts.length} versi dipakai`;
   el('listVersionInfo').innerHTML = `Daftar SKU &amp; toko yang dipakai: ${parts.join(' &middot; ') || '-'}. <a href="versi.html" style="color:var(--accent);">Lihat riwayat versi</a>`;
 }
 
@@ -576,6 +583,9 @@ function renderOpportunities(rows) {
   el('oppTitle').textContent = `Peluang order, ${picked}`;
   const storeSku = all.reduce((s, o) => s + o.stores.length, 0);
   el('oppSummary').textContent = all.length
+    ? `${chasable.length} bisa dikejar · ${all.length} SKU kosong di toko` + (noDt ? ` · ${noDt} kosong di DT` : '')
+    : 'Tidak ada SKU kosong di toko';
+  el('oppNote').textContent = all.length
     ? `${chasable.length} SKU bisa dikejar (ada stock di DT) dari ${all.length} SKU yang kosong di toko (${storeSku} kombinasi toko-SKU).`
       + (noDt ? ` ${noDt} SKU kosong juga di DT: Request SPO / tanya kapan datang.` : '')
     : 'Tidak ada SKU kosong di toko untuk filter ini.';
@@ -674,25 +684,26 @@ function renderTable(rows, week) {
     const link = `index.html?store=${encodeURIComponent(r.store.id)}&period=${encodeURIComponent(week.periodKey)}`;
     const tidakAdaCell = r.summary.tidakAda > 0
       ? `<button type="button" class="oos-link" data-store-id="${r.store.id}" aria-label="Lihat ${r.summary.tidakAda} SKU tidak ada di ${esc(r.store.name)}"><span class="oos-n">${r.summary.tidakAda}</span><span class="oos-cta">Lihat SKU</span></button>`
-      : r.summary.tidakAda;
+      : '<span class="oos-zero">0 kosong</span>';
     return `
       <tr>
         <td class="name-cell">${r.store.name}</td>
         <td class="area-cell">${r.store.area}</td>
+        <td class="meta-cell">${esc(r.store.area)} &middot; Lengkap ${r.summary.lengkap}/${r.summary.total} &middot; OSA ${r.summary.osaPct}%</td>
         <td class="status-cell">${statusPillHtml(r.status)}</td>
-        <td data-label="Lengkap">
+        <td class="lengkap-cell" data-label="Lengkap">
           <div class="pct-bar-wrap">
             <div class="pct-bar-track"><div class="pct-bar-fill" style="width:${r.summary.pct}%;"></div></div>
             <span>${r.summary.lengkap}/${r.summary.total}</span>
           </div>
         </td>
-        <td data-label="OSA">
+        <td class="osa-cell" data-label="OSA">
           <div class="pct-bar-wrap">
             <div class="pct-bar-track"><div class="pct-bar-fill" style="width:${r.summary.osaPct}%;"></div></div>
             <span>${r.summary.osaPct}%</span>
           </div>
         </td>
-        <td data-label="Tidak ada">${tidakAdaCell}</td>
+        <td class="oos-cell" data-label="Tidak ada">${tidakAdaCell}</td>
         <td class="act-cell"><div class="row-actions">
           <a class="open-link" href="${link}">Buka</a>
           <button type="button" class="export-store-link" data-store-id="${r.store.id}">Export</button>

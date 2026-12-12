@@ -56,7 +56,7 @@
     display: inline-flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; transition: transform .1s ease; }
   .oos-link:active { transform: scale(.95); }
   .oos-n { font-size: 16px; font-weight: 700; }
-  .oos-cta { font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .oos-cta { font-size: 12px; font-weight: 600; white-space: nowrap; }
   .oos-cta::after { content: " \203A"; }
   .table-tools { display: flex; align-items: flex-end; gap: 12px; }
   .table-sort { flex: 1; min-width: 0; }
@@ -93,7 +93,7 @@
   .dd[open] > summary::after { transform: rotate(-135deg); margin-bottom: -3px; }
   .dd[open] > summary, .dd > summary:focus-visible { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-bg); outline: none; }
   .dd.narrowed > summary { border-color: var(--accent); }
-  .dd-k { font-size: 11px; font-weight: 600; color: var(--text-secondary); }
+  .dd-k { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
   .dd-v { font-size: 14px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .dd.narrowed .dd-v { color: var(--accent); }
   .dd-panel { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; width: max(100%, 240px); max-width: calc(100vw - 32px); max-height: 300px; overflow-y: auto; overscroll-behavior: contain;
@@ -104,13 +104,15 @@
   .dd-opt input { width: 18px; height: 18px; min-height: 0; margin: 0; flex: none; accent-color: var(--accent); }
   .dd-opt.dd-all { font-weight: 600; border-bottom: 1px solid var(--border); border-radius: 8px 8px 0 0; margin-bottom: 4px; }
   .dd-opt span { flex: 1; }
-  .dd-opt small { color: var(--text-muted); }
+  .dd-opt small { color: var(--text-muted); font-size: 12px; }
+  .sum-row small, .store-check .store-check-area { font-size: 12px; }
   /* Kartu yang bisa dilipat: judul + ringkasan selalu tampil, detail dibuka manual */
-  .collapse-card.filter-box { margin: 0 0 12px; border-top: 1px solid var(--glass-edge); }
-  .collapse-card > summary { font-size: 15px; color: var(--text); }
+  .collapse-card.filter-box { margin: 0 0 8px; padding: 2px 14px; border-top: 1px solid var(--glass-edge); }
+  .collapse-card > summary { font-size: 14px; color: var(--text); padding: 6px 0; row-gap: 0; }
   .collapse-card > summary .filter-t::after { color: var(--accent); }
-  .collapse-card[open] > summary { margin-bottom: 8px; }
-  .collapse-card .filter-info { flex: 1 1 100%; text-align: left; }
+  .collapse-card[open] > summary { margin-bottom: 4px; }
+  .collapse-card[open] { padding-bottom: 12px; }
+  .collapse-card .filter-info { flex: 1 1 100%; text-align: left; font-size: 12px; margin-top: -4px; }
   @media (min-width: 700px) { .card-row-desktop > .collapse-card.filter-box { margin-bottom: 0; } }
   .sub-list { border-top: 1px solid var(--border); margin-top: 8px; }
   .sub-list > summary { list-style: none; cursor: pointer; padding: 12px 0; font-size: 14px; font-weight: 600; display: flex; justify-content: space-between; gap: 8px; }
@@ -137,6 +139,64 @@
   .opp-area .stock { color: var(--success); font-weight: 600; }
   .opp-area .empty { color: var(--danger); font-weight: 600; }
   .opp-area span.stores { color: var(--text-secondary); }
+  /* ---- Padat tapi lengkap (DESIGN-padat-tapi-lengkap.md) ---- */
+  header.appbar { padding: 0 0 8px; gap: 8px; }
+  .appbar-head { gap: 10px; }
+  .brand-mark { width: 36px; height: 36px; border-radius: 9px; }
+  .brand-mark svg { width: 22px; height: 22px; }
+  header.appbar h1 { font-size: 17px; line-height: 1.2; }
+  header.appbar p { font-size: 12px; margin-top: 1px; }
+  .appbar-pills { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
+  .appbar-pills::-webkit-scrollbar { display: none; }
+  .appbar-pills .pill { flex: none; }
+  @media (max-width: 559px) { .appbar-pills { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); } }
+  @media (min-width: 700px) { header.appbar h1 { font-size: 22px; } header.appbar p { font-size: 13px; } .appbar-pills { margin: 0; padding: 0; } }
+  #periodCard { padding: 10px 12px 2px; margin-bottom: 8px; }
+  @media (max-width: 559px) { .row2:has(#weekSel) { grid-template-columns: 1fr 1.35fr; gap: 8px; } }
+  #periodCard .row2 label.field-label { margin-bottom: 3px; }
+  #periodCard select { min-height: 44px; font-size: 14px; padding-left: 10px; padding-right: 30px; }
+  #periodCard .filter-box { margin-top: 8px; }
+  .metric-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 8px; padding: 8px 4px; }
+  .metric-strip > div { padding: 0 8px; min-width: 0; }
+  .metric-strip > div + div { border-left: 1px solid var(--border); }
+  .metric-strip .label { font-size: 12px; font-weight: 600; color: var(--text-secondary); white-space: nowrap; }
+  .metric-strip .value { font-size: 22px; line-height: 1.2; font-weight: 600; font-variant-numeric: tabular-nums; }
+  #loadingNote .metric-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+  #loadingNote .metric-card { padding: 8px; }
+  #loadingNote .metric-card .label { font-size: 12px; white-space: nowrap; overflow: hidden; }
+  .osa-head { margin: 0 0 6px; }
+  .osa-num { font-size: 26px; line-height: 1.15; }
+  .shelf.big { height: 16px; }
+  .collapse-card .upload-status { margin: 6px 0; }
+  .table-tools { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .table-tools select { flex: 1; min-width: 0; }
+  #exportAllBtn, #exportPriceBtn { flex: none; min-height: 44px; padding: 0 14px; }
+  .cara-baca { margin: 0 0 2px; }
+  .cara-baca > summary { list-style: none; cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--accent); }
+  .cara-baca > summary::-webkit-details-marker { display: none; }
+  .cara-baca > summary::after { content: "\203A"; transition: transform .15s ease; }
+  .cara-baca[open] > summary::after { transform: rotate(90deg); }
+  .cara-baca > div { display: flex; align-items: center; gap: 10px; padding: 8px 10px; margin-bottom: 8px; border-radius: var(--radius); background: var(--danger-bg); font-size: 12px; line-height: 1.4; color: var(--text-secondary); }
+  .cara-baca .oos-sample { flex: none; cursor: default; min-height: 40px; background: var(--surface-solid); }
+  .card-row-desktop { margin-bottom: 8px; }
+  td.meta-cell { display: none; }
+  .oos-zero { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+  .ver-box { margin: 0 0 12px; }
+  .ver-box > summary { list-style: none; cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+  .ver-box > summary::-webkit-details-marker { display: none; }
+  .ver-box > summary::after { content: "\203A"; transition: transform .15s ease; }
+  .ver-box[open] > summary::after { transform: rotate(90deg); }
+  .ver-box p { margin: 0 0 8px; }
+  @media (max-width: 699px) {
+    table.recap-table tr { grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; padding: 8px 0; align-items: center; }
+    table.recap-table td.name-cell { grid-column: 1; grid-row: 1; font-size: 14px; line-height: 1.25; }
+    table.recap-table td.status-cell { grid-column: 2; grid-row: 1; }
+    table.recap-table td.area-cell, table.recap-table td.lengkap-cell, table.recap-table td.osa-cell { display: none; }
+    table.recap-table td.meta-cell { display: block; grid-column: 1; grid-row: 2; font-size: 12px; color: var(--text-secondary); }
+    table.recap-table td.oos-cell { grid-column: 2; grid-row: 2 / span 2; justify-self: end; text-align: right; }
+    table.recap-table td.oos-cell::before { display: none; }
+    table.recap-table td.act-cell { grid-column: 1; grid-row: 3; }
+  }
 </style>
 </head>
 <body>
@@ -188,11 +248,11 @@
   <div id="loadingNote" class="upload-status"><span class="sr-only">Memuat data toko...</span><div class="metric-grid" aria-hidden="true"><div class="metric-card"><div class="label">Total toko</div><i class="skel" style="width:56%;height:26px"></i></div><div class="metric-card"><div class="label">Sudah kirim</div><i class="skel" style="width:56%;height:26px"></i></div><div class="metric-card"><div class="label">Belum kirim</div><i class="skel" style="width:56%;height:26px"></i></div><div class="metric-card"><div class="label">Rata-rata kelengkapan</div><i class="skel" style="width:56%;height:26px"></i></div></div><div class="card skel-card" aria-hidden="true"><i class="skel" style="width:46%;height:14px"></i><i class="skel" style="width:30%;height:28px"></i><i class="skel" style="width:88%;height:12px"></i><i class="skel" style="width:64%;height:12px"></i></div><div class="card skel-card" aria-hidden="true"><i class="skel" style="width:40%;height:14px"></i><i class="skel" style="width:92%;height:12px"></i><i class="skel" style="width:76%;height:12px"></i><i class="skel" style="width:84%;height:12px"></i><i class="skel" style="width:58%;height:12px"></i></div></div>
 
   <div id="dashboardContent" style="display:none;">
-    <div class="metric-grid">
-      <div class="metric-card"><div class="label">Total toko</div><div class="value" id="mTotal">-</div></div>
-      <div class="metric-card"><div class="label">Sudah kirim</div><div class="value" id="mSubmitted">-</div></div>
-      <div class="metric-card"><div class="label">Belum kirim</div><div class="value" id="mNotSubmitted">-</div></div>
-      <div class="metric-card"><div class="label">Rata-rata kelengkapan</div><div class="value" id="mAvgPct">-</div></div>
+    <div class="card metric-strip" role="group" aria-label="Ringkasan toko">
+      <div title="Total toko"><div class="label">Toko</div><div class="value" id="mTotal">-</div></div>
+      <div title="Sudah kirim"><div class="label">Kirim</div><div class="value" id="mSubmitted">-</div></div>
+      <div title="Belum kirim"><div class="label">Belum</div><div class="value" id="mNotSubmitted">-</div></div>
+      <div title="Rata-rata kelengkapan"><div class="label">Lengkap</div><div class="value" id="mAvgPct">-</div></div>
     </div>
 
     <details class="card filter-box collapse-card" id="osaCard">
@@ -212,13 +272,14 @@
       <div id="priceProgress"></div>
       <div class="table-head" style="margin:16px 0 0;">
         <p class="section-title" style="margin:0;">Data harga &amp; kompetitor</p>
-        <button type="button" id="exportPriceBtn">Export bulan ini</button>
+        <button type="button" id="exportPriceBtn" aria-label="Export harga dan kompetitor bulan ini ke Excel" title="Export harga dan kompetitor bulan ini ke Excel">Excel</button>
       </div>
       <p class="upload-status" style="margin:4px 0 0;">Harga toko vs kompetitor untuk bulan yang dipilih, sesuai filter (Channel/Area/Flag/Bisnis unit/Category/Toko).</p>
     </details>
 
     <details class="card filter-box collapse-card" id="opportunityCard">
       <summary><span class="filter-t" id="oppTitle">Peluang order</span><span id="oppSummary" class="filter-info"></span></summary>
+      <p class="upload-status" id="oppNote"></p>
       <div id="oppList"></div>
       <button type="button" id="oppMore" style="display:none; width:100%; margin-top:8px;"></button>
     </details>
@@ -237,21 +298,22 @@
     <details class="card filter-box collapse-card" id="tableCard">
       <summary><span class="filter-t">Semua toko</span><span id="tableInfo" class="filter-info"></span></summary>
       <div class="table-tools">
-        <div class="table-sort">
-          <label class="field-label" for="tableSort">Urutkan</label>
-          <select id="tableSort">
-            <option value="status">Status kirim</option>
-            <option value="oos">Tidak ada terbanyak</option>
-            <option value="osa-asc">OSA terendah</option>
-            <option value="osa-desc">OSA tertinggi</option>
-            <option value="lengkap-asc">Lengkap terendah</option>
-            <option value="name">Nama A-Z</option>
-            <option value="area">Area A-Z</option>
-          </select>
-        </div>
-        <button id="exportAllBtn">Export bulan ini</button>
+        <label class="sr-only" for="tableSort">Urutkan</label>
+        <select id="tableSort">
+          <option value="status">Urut: Status kirim</option>
+          <option value="oos">Urut: Tidak ada terbanyak</option>
+          <option value="osa-asc">Urut: OSA terendah</option>
+          <option value="osa-desc">Urut: OSA tertinggi</option>
+          <option value="lengkap-asc">Urut: Lengkap terendah</option>
+          <option value="name">Urut: Nama A-Z</option>
+          <option value="area">Urut: Area A-Z</option>
+        </select>
+        <button type="button" id="exportAllBtn" aria-label="Export rekap bulan ini ke Excel" title="Export rekap bulan ini ke Excel">Excel</button>
       </div>
-      <p class="table-hint"><span class="oos-link oos-sample" aria-hidden="true"><span class="oos-n">12</span><span class="oos-cta">Lihat SKU</span></span> Tap kotak merah untuk lihat SKU yang tidak ada di toko, lalu kirim ke tim (gambar WhatsApp / Excel push order).</p>
+      <details class="cara-baca">
+        <summary>Cara baca</summary>
+        <div><span class="oos-link oos-sample" aria-hidden="true"><span class="oos-n">12</span><span class="oos-cta">Lihat SKU</span></span><span>Tap kotak merah untuk lihat SKU yang tidak ada di toko, lalu kirim ke tim (gambar WhatsApp / Excel push order). Tekan "Excel" untuk export rekap bulan ini.</span></div>
+      </details>
       <div class="table-wrap">
         <table class="recap-table">
           <thead>
@@ -271,7 +333,10 @@
       <button type="button" id="tableMore" style="display:none; width:100%; margin-top:12px;"></button>
     </details>
 
-    <p class="upload-status" id="listVersionInfo" style="margin:0 0 12px;"></p>
+    <details class="ver-box">
+      <summary id="listVersionSummary">Versi daftar SKU &amp; toko</summary>
+      <p class="upload-status" id="listVersionInfo"></p>
+    </details>
 
   </div>
 
@@ -298,7 +363,7 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="js/status-banner.js?v=3" data-endpoint="https://script.google.com/macros/s/AKfycbzu8lO0vIulHD3ihJv4k7jAPT1WiCblCx7Su3eV93ymMd_awmDXUu3sa32aDXT3mssdiA/exec" data-fallback="status.json"></script>
-<script type="module" src="js/dashboard.js?v=55"></script>
+<script type="module" src="js/dashboard.js?v=56"></script>
 <script type="module" src="js/bottom-nav.js?v=3"></script>
 </body>
 </html>
