@@ -1014,3 +1014,37 @@ body[data-role="supervisor"] .period-prog.month-only { grid-template-columns: 1f
 .badge, .sku-warning, .sku-item small, .sku-badges span { font-size: 12px; }
 .add-competitor-btn { margin-top: 0; }
 small { font-size: 12px; }
+
+/* ---- Tab Rekap, Stock, Extract: padat tapi lengkap ---- */
+/* Rekap: 3 angka sejajar + baris "Tidak ada di toko" yang bisa diketuk */
+.metric-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+.metric-card { padding: 8px 10px; }
+.metric-card .value { font-size: 22px; margin-top: 0; }
+#recapOosCard { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; grid-template-areas: "lbl val" "hint val"; align-items: center; column-gap: 12px; min-height: 44px; }
+#recapOosCard .label { grid-area: lbl; }
+#recapOosCard .value { grid-area: val; font-size: 22px; }
+#recapOosCard .metric-hint { grid-area: hint; font-size: 12px; margin: 0; }
+#recapOosCard.metric-card-action { border-color: var(--danger); background: var(--danger-bg); }
+#submitBtn { margin-bottom: 8px !important; }
+@media (min-width: 700px) { .metric-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } #recapOosCard { grid-column: auto; } }
+
+/* Stock: kartu area lebih rendah, teks bantuan rapat */
+#stockTargetBox .upload-status { font-size: 12px; margin: 0 0 8px !important; line-height: 1.4; }
+.area-grid { gap: 8px; }
+.area-card { min-height: 56px; padding: 8px 12px; }
+.area-card b, #stockTargetBox .area-card b { font-size: 15px; }
+.area-card span { font-weight: 500; }
+.target-card { margin-top: 8px; padding: 8px 12px; }
+#stockDistTitle { margin: 12px 0 8px !important; }
+#stockFileHint, #stockCurrentInfo { font-size: 12px; margin: 0 0 6px !important; line-height: 1.4; }
+.template-link { margin-top: 6px; }
+#viewStock .field-label, #viewMasuk .field-label { margin-top: 8px !important; }
+
+/* Extract: kartu periode lebih pendek, chip minggu bisa digeser */
+.period-card { padding: 10px; gap: 4px; }
+.period-card > b { font-size: 18px; }
+.period-chips { margin: 2px -2px 0; }
+.period-chips .chip small { font-size: 12px; }
+.reminder { padding: 8px 10px; font-size: 12px; line-height: 1.4; }
+@media (max-width: 559px) { .period-chips { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); } }
+.muted-tag, .pc-tag, .as-txt small, .store-search-item small { font-size: 12px; }
