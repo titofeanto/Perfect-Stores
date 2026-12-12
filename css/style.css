@@ -835,7 +835,6 @@ details.how summary { cursor: pointer; min-height: 44px; display: flex; align-it
 .sn-actions button { flex: 1 1 140px; min-height: 44px; }
 /* Bagian yang butuh toko disembunyikan di mode Supervisor. */
 body[data-role="supervisor"] #reminderBanner,
-body[data-role="supervisor"] .card:has(#progBar),
 body[data-role="supervisor"] .card:has(#weekSel),
 body[data-role="supervisor"] .card:has(#priceFileInput),
 body[data-role="supervisor"] #exportStoreBtn,
@@ -930,3 +929,88 @@ details.ver-block summary { min-height: 44px; display: flex; align-items: center
 @media (pointer: coarse), (max-width: 699px) {
   details.dt-codes summary, .add-competitor-btn, .competitor-edit-btn, .price-competitor-edit-btn { min-height: 44px; }
 }
+
+/* ---- Padat tapi lengkap (DESIGN-padat-tapi-lengkap.md): dipakai Input, Survei Harga, Dashboard ---- */
+header.appbar { padding: 0 0 8px; gap: 8px; }
+.appbar-head { gap: 10px; }
+.brand-mark { width: 36px; height: 36px; border-radius: 9px; }
+.brand-mark svg { width: 22px; height: 22px; }
+header.appbar h1 { font-size: 17px; line-height: 1.2; }
+header.appbar p { font-size: 12px; margin-top: 1px; }
+.appbar-pills { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
+.appbar-pills::-webkit-scrollbar { display: none; }
+.appbar-pills .pill { flex: none; }
+@media (max-width: 559px) { .appbar-pills { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); } }
+@media (min-width: 700px) { header.appbar h1 { font-size: 22px; } header.appbar p { font-size: 13px; } .appbar-pills { margin: 0; padding: 0; } }
+
+/* Toko aktif */
+.active-store { padding: 6px 10px; gap: 10px; margin-bottom: 8px; }
+.as-ico { width: 34px; height: 34px; }
+
+/* Periode + progres dalam satu kartu */
+.card.period-prog { padding: 10px 12px; margin-bottom: 8px; }
+.period-prog .row2 { gap: 8px; }
+.period-prog label.field-label { margin-bottom: 3px; }
+.period-prog select { min-height: 44px; font-size: 14px; padding-left: 10px; padding-right: 30px; }
+@media (max-width: 559px) { .row2:has(#weekSel) { grid-template-columns: 1fr 1.35fr; } }
+.period-prog .prog-line { margin-top: 10px; }
+.period-prog .prog-line .progress-label span:last-child { font-size: 18px; }
+.period-prog .progress-track { height: 6px; margin-top: 6px; }
+.period-prog.month-only { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 10px; align-items: end; }
+.period-prog.month-only .prog-line { margin: 0; }
+body[data-role="supervisor"] .card:has(#progBar):not(.period-prog) { display: none; }
+body[data-role="supervisor"] .period-prog.month-only .prog-line { display: none; }
+body[data-role="supervisor"] .period-prog.month-only { grid-template-columns: 1fr; }
+.banner { padding: 8px 12px; margin-bottom: 8px; font-size: 13px; }
+
+/* Tab: ikon di samping teks, satu baris pendek */
+.tabs { padding: 3px; margin-bottom: 8px; gap: 3px; }
+.tabs button, .tabs.tabs-4 button { flex-direction: row; gap: 6px; min-height: 44px; padding: 4px 4px; font-size: 12px; }
+.tabs button svg { width: 18px; height: 18px; }
+.tab-badge { position: static; margin-left: 2px; box-shadow: none; font-size: 12px; min-width: 20px; height: 20px; line-height: 20px; }
+
+/* Cari + filter: chip satu baris geser, kontrol sekunder satu baris geser */
+.search-row { margin-bottom: 8px; }
+.search-row input { min-height: 44px; }
+#scanBtn { min-height: 44px; min-width: 44px; }
+.chip-row { margin-bottom: 8px; }
+@media (max-width: 559px) {
+  .chip-row#flagFilterRow, .sku-filter-row { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+}
+.sku-filter-row { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-bottom: 8px; padding-right: 20px; }
+.sku-filter-row::-webkit-scrollbar { display: none; }
+.sku-filter-row select { flex: 0 0 140px; width: 140px; min-height: 44px; font-size: 12px; }
+.sku-filter-row button { flex: none; order: -1; min-height: 44px; font-size: 12px; }
+
+/* Grup BU */
+.product-group { margin-bottom: 6px; }
+.promo-toggle { min-height: 44px; padding: 6px 12px; }
+
+/* Kartu SKU: satu baris per jenis isian (label + tombol + total di kiri, 3 input di kanan) */
+.sku-item { padding: 10px; margin-top: 8px; }
+.sku-code { margin: 2px 0 6px; font-size: 12px; }
+.sku-isi, .order-ref-note, .rsp-note { font-size: 12px; }
+.field-subheader { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 0 9px 0 0; margin: 6px 0 2px 121px; }
+.field-subheader span { font-size: 12px; }
+.field-list { gap: 6px; }
+.field-row { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 0 8px; align-items: center; padding: 6px 8px; }
+.field-row-head { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "lbl tot" "zero zero"; gap: 2px 4px; align-items: center; margin: 0; }
+.field-row-head .field-label { grid-area: lbl; font-size: 13px; }
+.field-row-head .field-total { grid-area: tot; text-align: right; white-space: nowrap; }
+.field-row-head .zero-btn { grid-area: zero; margin: 0; width: 100%; padding: 0 4px; font-size: 12px; min-height: 44px; }
+.field-subinputs input { min-height: 44px; font-size: 15px; padding: 6px 2px; }
+.price-row { padding: 8px 10px; margin-top: 6px; }
+.price-row-head { margin-bottom: 4px; }
+
+/* Kartu admin Survei Harga: satu baris ringkas yang bisa dibuka */
+.admin-fold { margin-bottom: 8px; border: 1px solid var(--glass-edge); border-radius: var(--radius-lg); background: var(--surface); padding: 0 12px; }
+.admin-fold > summary { list-style: none; cursor: pointer; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.admin-fold > summary::-webkit-details-marker { display: none; }
+.admin-fold .af-t { font-size: 14px; font-weight: 600; }
+.admin-fold .af-t::after { content: "\203A"; display: inline-block; margin-left: 8px; color: var(--accent); transition: transform .15s ease; }
+.admin-fold[open] .af-t::after { transform: rotate(90deg); }
+.admin-fold .af-i { font-size: 12px; color: var(--text-secondary); }
+.admin-fold > .card { border: 0; padding: 4px 0 12px; margin: 0; background: none; border-top: 1px solid var(--border); border-radius: 0; padding-top: 12px; }
+.badge, .sku-warning, .sku-item small, .sku-badges span { font-size: 12px; }
+.add-competitor-btn { margin-top: 0; }
+small { font-size: 12px; }

@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="css/style.css?v=52">
+<link rel="stylesheet" href="css/style.css?v=53">
 </head>
 <body>
 <div class="app">
@@ -56,9 +56,18 @@
     <p id="scopeInfo" class="upload-status"></p>
   </div>
 
-  <div class="card">
-    <label class="field-label">Bulan</label>
-    <select id="monthSel"></select>
+  <div class="card period-prog month-only">
+    <div>
+      <label class="field-label" for="monthSel">Bulan</label>
+      <select id="monthSel"></select>
+    </div>
+    <div class="prog-line">
+      <div class="progress-label">
+        <span id="progLabel">-</span>
+        <span id="progPct">-</span>
+      </div>
+      <div class="progress-track"><div id="progBar" class="progress-fill" style="width:0%"></div></div>
+    </div>
   </div>
   </div>
 
@@ -69,14 +78,8 @@
     <div class="sn-actions"><button type="button" id="supPickBtn">Pilih toko</button></div>
   </div>
 
-  <div class="card">
-    <div class="progress-label">
-      <span id="progLabel">-</span>
-      <span id="progPct">-</span>
-    </div>
-    <div class="progress-track"><div id="progBar" class="progress-fill" style="width:0%"></div></div>
-  </div>
-
+  <details class="admin-fold" id="adminFold">
+    <summary><span class="af-t">Export &amp; upload Excel</span><span class="af-i">Export · Harga manual · SKU Promo</span></summary>
   <div class="card">
     <p class="section-title" style="margin:0 0 8px;">Export data mentah</p>
     <div style="display:flex; gap:8px;">
@@ -125,6 +128,8 @@
     <button id="promoSaveBtn" class="primary" style="margin-top:6px; width:100%;" disabled>Simpan SKU Promo</button>
   </div>
 
+  </details>
+
   <div class="search-row">
     <input id="searchBox" type="text" placeholder="Cari nama produk atau barcode">
     <button id="scanBtn" type="button" title="Scan barcode">
@@ -161,7 +166,7 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="js/status-banner.js?v=3" data-endpoint="https://script.google.com/macros/s/AKfycbzu8lO0vIulHD3ihJv4k7jAPT1WiCblCx7Su3eV93ymMd_awmDXUu3sa32aDXT3mssdiA/exec" data-fallback="status.json"></script>
-<script type="module" src="js/harga.js?v=51"></script>
+<script type="module" src="js/harga.js?v=52"></script>
 <script type="module" src="js/bottom-nav.js?v=3"></script>
 <script src="js/dl.js?v=2"></script>
 </body>

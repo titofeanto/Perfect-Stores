@@ -180,7 +180,7 @@ function populateMonthSelect() {
     return { y: yy, m: mm };
   });
   el('monthSel').innerHTML = options
-    .map(o => `<option value="${o.y}-${String(o.m + 1).padStart(2, '0')}">${MONTHS_ID[o.m]} ${o.y}</option>`)
+    .map(o => `<option value="${o.y}-${String(o.m + 1).padStart(2, '0')}">${MONTHS_ID[o.m].slice(0, 3)} ${o.y}</option>`)
     .join('');
   el('monthSel').value = `${y}-${String(m + 1).padStart(2, '0')}`;
 }
@@ -209,6 +209,7 @@ function mergeProducts(wajibList, promoDoc) {
 
 async function enterSupervisor() {
   supervisorMode = true;
+  el('adminFold').open = true; // pekerjaan supervisor ada di export/upload, jangan tersembunyi
   currentPeriodKey = el('monthSel').value;
   el('supNote').hidden = false;
   await refreshPromoUploadInfo();
@@ -346,7 +347,7 @@ function renderProgress() {
     return e && e.unileverPrice !== undefined && e.unileverPrice !== '' && e.unileverPrice !== null;
   }).length;
   const pct = total ? Math.round((filled / total) * 100) : 0;
-  el('progLabel').textContent = `${filled}/${total} harga produk terisi`;
+  el('progLabel').textContent = `${filled}/${total} harga terisi`;
   el('progPct').textContent = pct + '%';
   el('progBar').style.width = pct + '%';
 }

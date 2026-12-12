@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="css/style.css?v=52">
+<link rel="stylesheet" href="css/style.css?v=53">
 </head>
 <body>
 <div class="app">
@@ -59,35 +59,34 @@
     <p id="scopeInfo" class="upload-status"></p>
   </div>
 
-  <div class="card">
+  <div class="card period-prog">
     <div class="row2">
       <div>
-        <label class="field-label">Bulan</label>
+        <label class="field-label" for="monthSel">Bulan</label>
         <select id="monthSel"></select>
       </div>
       <div>
-        <label class="field-label">Minggu (Senin - Minggu)</label>
+        <label class="field-label" for="weekSel" title="Minggu (Senin - Minggu)">Minggu</label>
         <select id="weekSel"></select>
       </div>
+    </div>
+    <div class="prog-line">
+      <div class="progress-label">
+        <span id="progLabel">-</span>
+        <span id="progPct">-</span>
+      </div>
+      <div class="progress-track"><div id="progBar" class="progress-fill" style="width:0%"></div></div>
     </div>
   </div>
   </div>
 
   <div id="reminderBanner" class="banner info"></div>
 
-  <div class="card">
-    <div class="progress-label">
-      <span id="progLabel">-</span>
-      <span id="progPct">-</span>
-    </div>
-    <div class="progress-track"><div id="progBar" class="progress-fill" style="width:0%"></div></div>
-  </div>
-
   <div class="tabs tabs-4">
     <button id="tabInput" class="active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="2"/><path d="M9 13l2 2 4-4"/></svg>Input</button>
     <button id="tabRecap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Rekap<span id="recapBadge" class="tab-badge" style="display:none;"></span></button>
-    <button id="tabStock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg>Stock dist.</button>
-    <button id="tabMasuk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Upload Extract</button>
+    <button id="tabStock" title="Stock distributor" aria-label="Stock distributor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg>Stock</button>
+    <button id="tabMasuk" title="Upload Extract" aria-label="Upload Extract"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>Extract</button>
   </div>
 
   <div id="supNote" class="card sup-note" hidden>
@@ -256,7 +255,7 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="js/status-banner.js?v=3" data-endpoint="https://script.google.com/macros/s/AKfycbzu8lO0vIulHD3ihJv4k7jAPT1WiCblCx7Su3eV93ymMd_awmDXUu3sa32aDXT3mssdiA/exec" data-fallback="status.json"></script>
-<script type="module" src="js/app.js?v=51"></script>
+<script type="module" src="js/app.js?v=52"></script>
 <script type="module" src="js/bottom-nav.js?v=3"></script>
 <script src="js/dl.js?v=2"></script>
 </body>

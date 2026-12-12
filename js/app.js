@@ -222,16 +222,22 @@ function populateMonthSelect() {
     return { y: yy, m: mm };
   });
   el('monthSel').innerHTML = options
-    .map(o => `<option value="${o.y}-${o.m}">${MONTHS_ID[o.m]} ${o.y}</option>`)
+    .map(o => `<option value="${o.y}-${o.m}">${MONTHS_ID[o.m].slice(0, 3)} ${o.y}</option>`)
     .join('');
   el('monthSel').value = `${y}-${m}`;
+}
+
+// Label ringkas supaya utuh di select HP: "Mgg 2 · 7–13 Des" atau "Mgg 5 · 28 Nov–4 Des".
+function weekOptionLabel(w) {
+  const sameMonth = w.start.getMonth() === w.end.getMonth();
+  return `${w.label.replace('Minggu', 'Mgg')} · ${sameMonth ? w.start.getDate() : fmtShort(w.start)}–${fmtShort(w.end)}`;
 }
 
 function populateWeekSelect(preferPeriodKey) {
   const [y, m] = el('monthSel').value.split('-').map(Number);
   currentWeeks = getWeeksForMonth(y, m);
   el('weekSel').innerHTML = currentWeeks
-    .map((w, i) => `<option value="${i}">${w.label} (${fmtShort(w.start)} - ${fmtShort(w.end)})</option>`)
+    .map((w, i) => `<option value="${i}">${weekOptionLabel(w)}</option>`)
     .join('');
   let idx = -1;
   if (preferPeriodKey) idx = currentWeeks.findIndex(w => w.periodKey === preferPeriodKey);
